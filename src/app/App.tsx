@@ -1,9 +1,11 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { Overview } from '../features/overview/Overview'
 import { StatusMessage } from '../shared/ui/StatusMessage'
 import { Shell } from './Shell'
 import { useCompany } from './store'
+
+const Directions = lazy(() => import('../features/directions/Directions'))
 
 function Home() {
   const { view, fileName, selectedYear, loadSample, selectYear } = useCompany()
@@ -30,6 +32,22 @@ export function App() {
     document.title = name ? `${name}: company story` : 'Company story'
   }, [name])
 
+  return (
+    <Routes>
+      <Route
+        path="/design/:direction"
+        element={
+          <Suspense fallback={<StatusMessage title="Loading the design…" busy />}>
+            <Directions />
+          </Suspense>
+        }
+      />
+      <Route path="*" element={<Pages />} />
+    </Routes>
+  )
+}
+
+function Pages() {
   return (
     <Shell>
       <Routes>
