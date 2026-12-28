@@ -6,6 +6,7 @@ import { buildFacts, type Fact } from '../../narrative/facts'
 import { shortYear } from '../../narrative/plain'
 import { AnswerView } from './AnswerView'
 import styles from './Chat.module.css'
+import { Insights } from './Insights'
 import { useAssistant, type Reply } from './store'
 
 const WHY: Record<FailReason, string> = {
@@ -76,7 +77,7 @@ function ReplyCard({ reply, analysis, facts, onFollow }: { reply: Reply; analysi
 }
 
 /** Loaded the first time it is opened. */
-export default function Chat({ analysis, ownFile }: { analysis: Analysis; ownFile: boolean }) {
+export default function Chat({ analysis, ownFile, insights }: { analysis: Analysis; ownFile: boolean; insights: boolean }) {
   const { open, replies, setOpen, ask, stop } = useAssistant()
   const [text, setText] = useState('')
   const facts = useMemo(() => buildFacts(analysis), [analysis])
@@ -119,6 +120,7 @@ export default function Chat({ analysis, ownFile }: { analysis: Analysis; ownFil
           </button>
         </header>
         <div ref={list} className={styles.list}>
+          {insights && replies.length === 0 && <Insights analysis={analysis} ownFile={ownFile} />}
           {replies.length === 0 ? (
             <div className={styles.start}>
               <p>Ask in English, தமிழ், हिन्दी or your own language. Every figure is checked against the filings.</p>

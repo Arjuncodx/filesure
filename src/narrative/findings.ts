@@ -144,7 +144,16 @@ function describe(issue: QualityIssue, { company }: Analysis): Words | null {
   return null
 }
 
+const built = new WeakMap<Analysis, Finding[]>()
+
+/** Built once per company, because the page frame and the pages both use them. */
 export function buildFindings(analysis: Analysis): Finding[] {
+  const findings = built.get(analysis) ?? listFindings(analysis)
+  built.set(analysis, findings)
+  return findings
+}
+
+function listFindings(analysis: Analysis): Finding[] {
   return analysis.issues.map((issue): Finding => {
     const words = describe(issue, analysis)
     const title = plainWords(issue.title)

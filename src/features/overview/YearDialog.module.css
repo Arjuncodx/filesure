@@ -12,7 +12,7 @@
   overscroll-behavior: contain;
 }
 .dialog::backdrop {
-  background: rgb(42 31 61 / 0.55);
+  background: rgb(18 41 38 / 0.5);
 }
 .content {
   display: grid;
@@ -55,8 +55,8 @@
   margin-top: calc(var(--s4) * -1);
 }
 .words h2 {
-  font-size: 2rem;
-  line-height: 1.1;
+  font-size: 1.625rem;
+  line-height: 1.2;
 }
 .figure {
   margin: var(--s2) 0;
@@ -65,7 +65,7 @@
   color: var(--ink-soft);
 }
 .figure > span:last-child {
-  font-size: 4rem;
+  font-size: 2.75rem;
 }
 .figure[data-loss='true'] > span:last-child {
   color: var(--bad-ink);
@@ -74,7 +74,6 @@
   margin: var(--s2) 0;
   color: var(--ink-soft);
   font: var(--heavy) 2.25rem / 1.2 var(--head);
-  letter-spacing: -0.03em;
 }
 .bars {
   display: grid;
@@ -108,6 +107,24 @@
   border-radius: 0 4px 4px 0;
   background: var(--sunk);
 }
+/* Slides, so only transform moves when the year changes. */
+.track > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg, var(--green), var(--green-lift));
+  transform: translateX(calc((var(--share) - 1) * 100%));
+  transition: transform var(--panel) var(--ease);
+}
+.track > [data-tone='profit'] {
+  background: var(--gold);
+}
+.track > [data-tone='loss'] {
+  background: var(--clay);
+}
+.track > [data-tone='doubt'] {
+  background: repeating-linear-gradient(135deg, var(--gold) 0 3px, var(--gold-pale) 3px 6px);
+}
 .margin {
   grid-template-columns: minmax(0, 1fr) 7rem;
 }
@@ -120,7 +137,7 @@
 .moments li {
   display: grid;
   padding-left: var(--s4);
-  border-left: 3px solid var(--violet-light);
+  border-left: 3px solid var(--violet-mid);
 }
 .moments li[data-doubt='true'] {
   border-color: var(--warn);
@@ -134,6 +151,6 @@
     padding: var(--s3) var(--s5) var(--s4);
   }
   .figure > span:last-child {
-    font-size: 3.25rem;
+    font-size: 2.5rem;
   }
 }

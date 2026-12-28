@@ -7,9 +7,9 @@ export function ProblemDrawing({ check }: { check: CheckId }) {
     <svg className={styles.drawing} viewBox="0 0 72 40" aria-hidden>
       {check === 'missing-years' ? (
         <>
-          <rect x="2" y="9" width="19" height="22" rx="3" className={styles.solid} />
-          <rect x="27" y="9.500" width="18" height="21" rx="3" className={styles.gap} />
-          <rect x="51" y="9" width="19" height="22" rx="3" className={styles.solid} />
+          <rect x="4" y="16" width="17" height="22" rx="2" className={styles.solid} />
+          <rect x="28" y="11" width="16" height="26.500" rx="2" className={styles.gap} />
+          <rect x="51" y="5" width="17" height="33" rx="2" className={styles.solid} />
         </>
       ) : check === 'units' ? (
         <>

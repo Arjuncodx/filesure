@@ -1,142 +1,130 @@
-import { ArrowDownRight, ArrowUpRight, ChevronRight } from 'lucide-react'
-import { memo, useCallback, useMemo, useState, type CSSProperties } from 'react'
+import { ArrowDown, ArrowUp, ChartNoAxesColumn, ChevronRight, Coins, PiggyBank, type LucideIcon } from 'lucide-react'
+import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Analysis } from '../../data/analyze'
+import { marginOf } from '../../data/derive'
 import { formatMoney } from '../../data/format'
 import { summarize } from '../../data/story'
 import { buildChapters, type Chapter } from '../../narrative/chapters'
 import { buildFindings } from '../../narrative/findings'
 import { keptFrom100, plainOverview, plainWords, shortYear, type PlainOverview } from '../../narrative/plain'
-import { ExplainButton } from '../assistant/ExplainButton'
-import { Insights } from '../assistant/Insights'
-import { Pinned } from '../assistant/Pinned'
-import { BigMoney } from '../../shared/ui/BigMoney'
 import { Prose } from '../../shared/ui/Prose'
-import { Crystal } from '../../shared/viz/Crystal'
-import { useMedia } from '../../shared/ui/useMedia'
+import { ExplainButton } from '../assistant/ExplainButton'
+import { Pinned } from '../assistant/Pinned'
 import styles from './Overview.module.css'
 import { ProblemDrawing } from './ProblemDrawing'
 import { TrendTable } from './TrendTable'
-import { YearBars } from './YearBars'
+import { KeptRing, ProfitPair, SalesBars } from './Visuals'
+import { YearCharts } from './YearCharts'
 import { YearDialog } from './YearDialog'
-import { YearRows } from './YearRows'
 
 /** The chart stays readable up to this many years. Older ones are on the Year by year page. */
 const YEARS_SHOWN = 12
-const PROBLEMS_SHOWN = 5
 
+/** "76% more than 2022-23" as a marked change and what it is measured against. */
 function Change({ text }: { text: string | null }) {
-  if (!text) return null
-  const down = text.includes('less')
-  const Icon = down ? ArrowDownRight : ArrowUpRight
+  const [, amount, way, base] = /^(\S+) (more|less) than (.+)$/.exec(text ?? '') ?? []
+  if (!amount) return null
+  const Icon = way === 'less' ? ArrowDown : ArrowUp
   return (
-    <p className={styles.change} data-down={down}>
-      <Icon size={19} strokeWidth={2.6} aria-hidden />
-      {text}
+    <p className={styles.change}>
+      <b data-down={way === 'less'}>
+        <Icon size={13} strokeWidth={2.6} aria-hidden />
+        {amount}
+        <span className="sr-only"> {way}</span>
+      </b>
+      <span>vs {base}</span>
     </p>
   )
 }
 
-function Profit({ plain, analysis }: { plain: PlainOverview; analysis: Analysis }) {
-  const { record, base } = plain
-  if (!record.profit) return null
-  const bars = [base, record].filter((item) => item !== null)
-  const tallest = Math.max(...bars.map((item) => Math.abs(item.profit?.inr ?? 0)), 1)
-  const loss = record.profit.inr < 0
+function Figure({ id, title, Icon, tone, value, loss = false, picture, children }: { id: string; title: string; Icon: LucideIcon; tone: 'green' | 'gold' | 'mint'; value: string; loss?: boolean; picture: ReactNode; children: ReactNode }) {
   return (
-    <section className={`card ${styles.profit}`} aria-labelledby="profit">
-      <div>
-        <h2 id="profit">{plain.profitHeadline}</h2>
-        <BigMoney inr={Math.abs(record.profit.inr)} className={styles.medium} />
-        <p>
-          {loss ? 'Lost' : 'Left as profit'} in {shortYear(record.label)}
-        </p>
-        <ExplainButton analysis={analysis} question={`Explain the ${loss ? 'loss' : 'profit'} in ${shortYear(record.label)}`} />
-      </div>
-      <div className={styles.pair} aria-hidden>
-        {bars.map((item) => (
-          <span key={item.year}>
-            <strong>{formatMoney(Math.abs(item.profit?.inr ?? 0)).replace(' crore', ' cr')}</strong>
-            <i>
-              <Crystal share={Math.abs(item.profit?.inr ?? 0) / tallest} cut={(item.profit?.inr ?? 0) < 0 ? 'loss' : item === record ? 'solid' : 'sales'} />
-            </i>
-            <small>{shortYear(item.label)}</small>
-          </span>
-        ))}
-      </div>
+    <section className={styles.figure} data-tone={tone} aria-labelledby={id}>
+      <h2 id={id}>
+        <span>
+          <Icon size={19} strokeWidth={1.9} aria-hidden />
+        </span>
+        {title}
+      </h2>
+      <p className={styles.amount} data-loss={loss}>
+        {value}
+      </p>
+      {children}
+      <span className={styles.picture}>{picture}</span>
     </section>
   )
 }
 
-function Margin({ plain, analysis }: { plain: PlainOverview; analysis: Analysis }) {
-  const { record, kept } = plain
-  if (kept === null || !record.revenue || !record.profit) return null
-  const lost = kept < 0
+function Figures({ plain, analysis }: { plain: PlainOverview; analysis: Analysis }) {
+  const { record, base } = plain
+  const margin = marginOf(record)
+  const marginBefore = base && marginOf(base)
+  const profit = record.profit?.inr ?? null
   return (
-    <section className={`card ${styles.margin}`} aria-labelledby="margin">
-      <h2 id="margin">
-        <strong data-loss={lost}>₹{Math.abs(kept)}</strong> {lost ? 'lost for' : 'kept from'} every ₹100 of sales
-      </h2>
-      <div className={styles.hundred} data-loss={lost} style={{ '--kept': Math.min(100, Math.abs(kept)) } as CSSProperties} aria-hidden>
-        <span />
-      </div>
-      <p>
-        {lost ? 'The exact loss was' : 'Exactly'} {keptFrom100(Math.abs(record.profit.inr / record.revenue.inr))}. The rest went on costs.
-      </p>
-      <ExplainButton analysis={analysis} question={`What does it mean to keep ₹${Math.abs(kept)} from every ₹100 of sales?`} />
-    </section>
+    <div className={styles.figures}>
+      {record.revenue && (
+        <Figure id="sales" title={`Sales in ${shortYear(record.label)}`} Icon={Coins} tone="green" value={formatMoney(record.revenue.inr)} picture={<SalesBars points={analysis.trend.slice(-YEARS_SHOWN)} latest={record.year} />}>
+          <Change text={plain.salesChange} />
+        </Figure>
+      )}
+      {profit !== null && (
+        <Figure id="profit" title={profit < 0 ? 'Loss' : 'Profit'} Icon={ChartNoAxesColumn} tone="gold" value={formatMoney(Math.abs(profit))} loss={profit < 0} picture={<ProfitPair before={base?.profit?.inr ?? null} now={profit} />}>
+          <Change text={plain.profitChange} />
+        </Figure>
+      )}
+      {margin !== null && (
+        <Figure id="margin" title={`${margin < 0 ? 'Lost for' : 'Kept from'} every ₹100`} Icon={PiggyBank} tone="mint" value={keptFrom100(Math.abs(margin))} loss={margin < 0} picture={<KeptRing share={margin} />}>
+          {base && marginBefore !== null && (
+            <p className={styles.change}>
+              <span>
+                {marginBefore < 0 ? 'Lost ' : 'Was '}
+                {keptFrom100(Math.abs(marginBefore))} in {shortYear(base.label)}
+              </span>
+            </p>
+          )}
+        </Figure>
+      )}
+    </div>
   )
 }
 
 interface PageProps {
   analysis: Analysis
-  ownFile: boolean
   chapters: Chapter[]
   onOpen: (year: number, from: HTMLElement) => void
 }
 
 /** Everything except the open story. Memoised, so opening a year never redraws the page behind it. */
-const Page = memo(function Page({ analysis, ownFile, chapters, onOpen }: PageProps) {
+const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
   const { company, trend, latestYear } = analysis
   const findings = useMemo(() => buildFindings(analysis), [analysis])
   const plain = useMemo(() => plainOverview(analysis), [analysis])
   const points = useMemo(() => trend.slice(-YEARS_SHOWN), [trend])
   const [asTable, setAsTable] = useState(false)
-  const phone = useMedia('(max-width: 899px)')
-
-  const Chart = phone ? YearRows : YearBars
-  const serious = findings.filter((finding) => finding.serious)
+  const toCheck = findings.filter((finding) => finding.serious).slice(0, 3)
   const summary = plain ? null : summarize(company, latestYear)
 
   return (
     <>
-      <h1 className="title">
+      <h1 className={styles.headline}>
         <Prose>{plain?.headline ?? plainWords(summary?.sentence ?? '')}</Prose>
       </h1>
+      {plain && <Figures plain={plain} analysis={analysis} />}
 
-      {trend.length > 0 && (
-        <section className={styles.hero} aria-label="Sales by year">
-          <div className={styles.lead}>
-            {plain?.record.revenue && (
-              <div>
-                <h2>Sales in {shortYear(plain.record.label)}</h2>
-                <BigMoney inr={plain.record.revenue.inr} className={styles.huge} />
-                <Change text={plain.salesChange} />
-              </div>
-            )}
-            <ul className={styles.legend} aria-label="Colours in the chart">
-              <li data-key="sales">Sales</li>
-              <li data-key="profit">Part kept as profit</li>
-              <li data-key="loss">Loss</li>
-            </ul>
-          </div>
-          <div className={styles.chart}>
+      <div className={styles.grid} data-alone={trend.length === 0}>
+        {trend.length > 0 && (
+          <section className={`card ${styles.chart}`} aria-labelledby="by-year">
             <div className={styles.chartTop}>
-              <p>
-                {trend.length > points.length ? `The latest ${points.length} of ${trend.length} years. ` : ''}
-                {asTable ? 'Every figure in the chart' : 'Tap a year to read its story'}
-              </p>
-              <ExplainButton analysis={analysis} onDark question="Explain how sales changed over the years" />
+              <div>
+                <h2 id="by-year">Sales by year</h2>
+                {trend.length > points.length && !asTable && (
+                  <p>
+                    The latest {points.length} of {trend.length} years
+                  </p>
+                )}
+              </div>
+              <ExplainButton analysis={analysis} question="Explain how sales changed over the years" />
               <div className={styles.switch} role="group" aria-label="Show as">
                 <button type="button" aria-pressed={!asTable} onClick={() => setAsTable(false)}>
                   Chart
@@ -146,22 +134,20 @@ const Page = memo(function Page({ analysis, ownFile, chapters, onOpen }: PagePro
                 </button>
               </div>
             </div>
-            {asTable ? <TrendTable points={trend} /> : <Chart points={points} latestYear={latestYear ?? 0} onOpen={onOpen} />}
-          </div>
-        </section>
-      )}
+            {asTable ? <TrendTable points={trend} /> : <YearCharts points={points} chapters={chapters} latestYear={plain?.record.year ?? latestYear ?? 0} onOpen={onOpen} />}
+          </section>
+        )}
 
-      <div className={styles.cards}>
-        {plain && <Profit plain={plain} analysis={analysis} />}
-        {plain && <Margin plain={plain} analysis={analysis} />}
-        <section className={`card ${styles.watch}`} aria-labelledby="watch">
-          <h2 id="watch">{serious.length > 0 ? `${Math.min(3, serious.length)} ${serious.length === 1 ? 'thing' : 'things'} to check` : 'Nothing looks wrong'}</h2>
+        <section className={`card ${styles.check}`} aria-labelledby="check">
+          <h2 id="check">{toCheck.length > 0 ? `${toCheck.length} ${toCheck.length === 1 ? 'thing' : 'things'} to check` : 'Nothing looks wrong'}</h2>
           <ul>
-            {serious.slice(0, 3).map((finding) => (
+            {toCheck.map((finding) => (
               <li key={finding.id}>
                 <Link to={`/problems#${finding.id}`} aria-label={finding.title}>
-                  <ProblemDrawing check={finding.check} />
-                  <span>{finding.short}</span>
+                  <span className={styles.drawing}>
+                    <ProblemDrawing check={finding.check} />
+                  </span>
+                  <strong>{finding.short}</strong>
                   <ChevronRight size={18} aria-hidden />
                 </Link>
               </li>
@@ -169,63 +155,18 @@ const Page = memo(function Page({ analysis, ownFile, chapters, onOpen }: PagePro
           </ul>
         </section>
       </div>
-
-      <Insights analysis={analysis} ownFile={ownFile} />
       <Pinned analysis={analysis} />
-
-      <section className={`section ${styles.later}`} aria-labelledby="years">
-        <h2 id="years">What happened each year</h2>
-        <ol className={styles.years} style={{ '--rows': Math.ceil(Math.min(chapters.length, YEARS_SHOWN) / 3) } as CSSProperties}>
-          {chapters.slice(-YEARS_SHOWN).map((chapter) => (
-            <li key={chapter.year}>
-              <button type="button" data-tone={chapter.tone} onClick={(event) => onOpen(chapter.year, event.currentTarget)}>
-                <span>{chapter.label}</span>
-                <strong>{chapter.title}</strong>
-                <em>
-                  {chapter.figure
-                    ? `${chapter.figure.label} ${formatMoney(chapter.figure.inr)}${chapter.record?.unitSuspicion ? ', unit in doubt' : ''}`
-                    : chapter.record
-                      ? 'Not reported'
-                      : ''}
-                </em>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {serious.length > 0 && (
-        <section className={`section ${styles.later}`} aria-labelledby="found">
-          <h2 id="found">What looked wrong, and what we did about it</h2>
-          <ul className={styles.found}>
-            {serious.slice(0, PROBLEMS_SHOWN).map((finding) => (
-              <li key={finding.id}>
-                <ProblemDrawing check={finding.check} />
-                <h3>
-                  <Prose>{finding.title}</Prose>
-                </h3>
-                <p>
-                  <Prose>{finding.done}</Prose>
-                </p>
-              </li>
-            ))}
-          </ul>
-          <Link className="button" to="/problems">
-            See all {findings.length} things we found
-          </Link>
-        </section>
-      )}
     </>
   )
 })
 
-export function Overview({ analysis, ownFile }: { analysis: Analysis; ownFile: boolean }) {
+export function Overview({ analysis }: { analysis: Analysis }) {
   const chapters = useMemo(() => buildChapters(analysis), [analysis])
   const [story, setStory] = useState<{ year: number; from: DOMRect | null }>({ year: chapters.at(-1)?.year ?? 0, from: null })
   const openYear = useCallback((year: number, from: HTMLElement) => setStory({ year, from: from.getBoundingClientRect() }), [])
   return (
     <>
-      <Page analysis={analysis} ownFile={ownFile} chapters={chapters} onOpen={openYear} />
+      <Page analysis={analysis} chapters={chapters} onOpen={openYear} />
       <YearDialog
         chapters={chapters}
         year={story.year}

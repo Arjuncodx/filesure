@@ -90,3 +90,28 @@
   --lying: url('./warn-row.svg');
   --end: url('./warn-tip.svg');
 }
+
+/* The calm look has plain bars. Goes away with the crystals once every page has moved over. */
+:global([data-look='calm']) :is(.column, .row)::before {
+  display: none;
+}
+:global([data-look='calm']) :is(.column, .row)::after {
+  inset: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--fill);
+}
+:global([data-look='calm']) .row::after {
+  border-radius: 0 4px 4px 0;
+}
+:global([data-look='calm']) :is(.sales, .now) {
+  --fill: linear-gradient(var(--green-lift), var(--green));
+}
+:global([data-look='calm']) :is(.solid, .profit) {
+  --fill: var(--gold);
+}
+:global([data-look='calm']) .loss {
+  --fill: var(--clay);
+}
+:global([data-look='calm']) .warn {
+  --fill: repeating-linear-gradient(135deg, var(--gold) 0 3px, var(--gold-pale) 3px 6px);
+}

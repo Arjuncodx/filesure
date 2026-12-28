@@ -1,9 +1,11 @@
-import { CalendarRange, Files, FolderOpen, House, Scale, TriangleAlert } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { CalendarRange, Files, House, Scale, TriangleAlert } from 'lucide-react'
+import { useEffect, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { ChatButton } from '../features/assistant/ChatButton'
 import { useAssistant } from '../features/assistant/store'
 import { Logo } from '../shared/brand/Logo'
+import { Frame } from './Frame'
+import { OpenFile } from './OpenFile'
 import styles from './Shell.module.css'
 import { useCompany } from './store'
 
@@ -14,38 +16,6 @@ const PAGES = [
   { to: '/compare', label: 'Compare years', short: 'Compare', Icon: Scale },
   { to: '/filings', label: 'Filings', short: 'Filings', Icon: Files },
 ]
-
-function OpenFile() {
-  const input = useRef<HTMLInputElement>(null)
-  const openFile = useCompany((state) => state.openFile)
-  return (
-    <>
-      <button
-        type="button"
-        className={styles.openFile}
-        title="JSON files only. The file stays in this browser."
-        onClick={() => input.current?.click()}
-      >
-        <FolderOpen size={18} aria-hidden />
-        <span>Open a file</span>
-      </button>
-      <input
-        ref={input}
-        type="file"
-        accept=".json,application/json"
-        aria-label="Filings file (JSON)"
-        hidden
-        onChange={(event) => {
-          const file = event.target.files?.[0]
-          event.target.value = ''
-          if (!file) return
-          window.scrollTo(0, 0)
-          void openFile(file)
-        }}
-      />
-    </>
-  )
-}
 
 /** One set of links: a pill in the top bar on wide screens, a tab bar at the bottom on phones. */
 function Pages() {
@@ -72,6 +42,9 @@ export function Shell({ children }: { children: ReactNode }) {
     if (chatName !== null) startCompany(chatName)
   }, [chatName, startCompany])
 
+  // The new look is on the Overview only, until it is approved for every page.
+  if (pathname === '/') return <Frame>{children}</Frame>
+
   return (
     <div className={styles.shell}>
       <a className={styles.skip} href="#main">
@@ -86,7 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {company?.note && fileName === null && <small title={company.note}>Made-up sample</small>}
         </p>
         <Pages />
-        <OpenFile />
+        <OpenFile className={styles.openFile} />
       </header>
       <main id="main" tabIndex={-1} className={styles.main}>
         {view.status === 'ready' && fileName !== null && (

@@ -7,7 +7,16 @@ import { useAssistant } from './store'
 const loadChat = () => import('./Chat')
 const Chat = lazy(loadChat)
 
-export function ChatButton({ analysis, ownFile }: { analysis: Analysis; ownFile: boolean }) {
+interface Props {
+  analysis: Analysis
+  ownFile: boolean
+  /** Styles for a button that sits in the page. Without it, the button floats. */
+  className?: string | undefined
+  /** Shows the three AI insights inside the chat. */
+  insights?: boolean
+}
+
+export function ChatButton({ analysis, ownFile, className = styles.orb, insights = false }: Props) {
   const open = useAssistant((state) => state.open)
   const used = useAssistant((state) => state.used)
   const setOpen = useAssistant((state) => state.setOpen)
@@ -26,13 +35,13 @@ export function ChatButton({ analysis, ownFile }: { analysis: Analysis; ownFile:
 
   return (
     <>
-      <button ref={orb} type="button" className={styles.orb} aria-expanded={open} aria-controls="chat" onClick={() => setOpen(!open)}>
-        <Sparkles size={22} aria-hidden />
+      <button ref={orb} type="button" className={className} aria-expanded={open} aria-controls="chat" onClick={() => setOpen(!open)}>
+        <Sparkles size={className === styles.orb ? 22 : 20} aria-hidden />
         <span>Ask about this company</span>
       </button>
       {used && (
         <Suspense fallback={null}>
-          <Chat analysis={analysis} ownFile={ownFile} />
+          <Chat analysis={analysis} ownFile={ownFile} insights={insights} />
         </Suspense>
       )}
     </>

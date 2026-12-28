@@ -26,7 +26,7 @@ function Arrived({ children }: { children: ReactNode }) {
 }
 
 /** Loading and error states are the same for every page. */
-function WithCompany({ children }: { children: (analysis: Analysis, ownFile: boolean) => ReactNode }) {
+function WithCompany({ children }: { children: (analysis: Analysis) => ReactNode }) {
   const { view, fileName, loadSample } = useCompany()
 
   if (view.status === 'loading') return <StatusMessage title="Reading the filings…" busy />
@@ -41,7 +41,7 @@ function WithCompany({ children }: { children: (analysis: Analysis, ownFile: boo
   }
   return (
     <Suspense fallback={<StatusMessage title="Opening the page…" busy />}>
-      <Arrived>{children(view.analysis, fileName !== null)}</Arrived>
+      <Arrived>{children(view.analysis)}</Arrived>
     </Suspense>
   )
 }
@@ -62,7 +62,7 @@ export function App() {
   return (
     <Shell>
       <Routes>
-        <Route path="/" element={<WithCompany>{(analysis, ownFile) => <Overview key={analysis.company.name} analysis={analysis} ownFile={ownFile} />}</WithCompany>} />
+        <Route path="/" element={<WithCompany>{(analysis) => <Overview key={analysis.company.name} analysis={analysis} />}</WithCompany>} />
         <Route path="/story" element={<WithCompany>{(analysis) => <YearStory analysis={analysis} />}</WithCompany>} />
         <Route path="/problems" element={<WithCompany>{(analysis) => <Problems analysis={analysis} />}</WithCompany>} />
         <Route path="/compare" element={<WithCompany>{(analysis) => <Compare analysis={analysis} />}</WithCompany>} />

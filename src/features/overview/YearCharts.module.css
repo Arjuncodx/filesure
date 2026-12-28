@@ -1,0 +1,353 @@
+.charts {
+  --axis: 2.25rem;
+  --bar: min(58%, 3.75rem);
+  position: relative;
+}
+.unit {
+  margin: -2px 0 1.875rem;
+  color: var(--ink-soft);
+  font-size: var(--t-label);
+}
+.plot {
+  position: relative;
+  height: 14.75rem;
+  margin-left: var(--axis);
+  border-left: 1px solid #d5cec2;
+}
+.plot[data-chart='profit'] {
+  height: 6.5rem;
+  margin-bottom: 1.625rem;
+}
+.tick {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--grid);
+}
+.tick[data-zero='true'] {
+  z-index: 1;
+  border-color: #a9a295;
+}
+.tick > span {
+  position: absolute;
+  right: calc(100% + 10px);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 0;
+}
+.trend {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.area {
+  fill: var(--mint);
+  opacity: 0.55;
+}
+.line {
+  fill: none;
+  stroke: #4f927a;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.columns {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.columns > * {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+.columns > *::before {
+  position: absolute;
+  inset: -24px 4% 0;
+  border-radius: 10px;
+  background: rgb(17 67 52 / 0.05);
+  content: '';
+  opacity: 0;
+  transition: opacity var(--quick);
+}
+.columns > [data-active='true']::before {
+  opacity: 1;
+}
+.bar {
+  position: absolute;
+  bottom: 0;
+  left: calc((100% - var(--bar)) / 2);
+  width: var(--bar);
+  height: max(3px, calc(var(--share) * 100%));
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(#7cab99, var(--green-soft));
+  transform-origin: bottom;
+}
+[data-latest='true'] .bar {
+  background: linear-gradient(#1b5e49, var(--green) 55%, #0f3b2e);
+}
+.columns [data-kind='doubt'] .bar {
+  background: repeating-linear-gradient(135deg, var(--gold) 0 3px, var(--gold-pale) 3px 6px);
+}
+.value {
+  position: absolute;
+  bottom: calc(max(3px, var(--share) * 100%) + 6px);
+  left: 50%;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--bold);
+  line-height: 1.2;
+  white-space: nowrap;
+  /* Keeps the figure clear of the grid and trend lines behind it. */
+  text-shadow: 0 0 3px var(--panel-bg), 0 0 4px var(--panel-bg);
+  transform: translateX(-50%);
+}
+.columns > button[data-latest='true'] .value {
+  font-size: 1.0625rem;
+  font-weight: var(--heavy);
+}
+.value em {
+  text-shadow: none;
+  display: block;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--gold-pale);
+  color: var(--gold-text);
+  font-size: 0.75rem;
+  font-style: normal;
+}
+.gap {
+  position: absolute;
+  bottom: 0;
+  left: 14%;
+  display: grid;
+  place-content: center;
+  width: 72%;
+  height: 42%;
+  border: 1.5px dashed #b4ada0;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.years {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 10px 0 0 var(--axis);
+  color: #3f4542;
+  font-size: 0.8125rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.years i {
+  font-style: normal;
+}
+.years [data-latest='true'] {
+  color: var(--ink);
+  font-weight: var(--bold);
+}
+.second {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-top: 1.375rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--edge);
+}
+.legend {
+  display: flex;
+  gap: var(--s4);
+  font-size: 0.75rem;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend span::before,
+.hover dt::before {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--key, transparent);
+  content: '';
+}
+[data-key='sales'] {
+  --key: var(--green);
+}
+[data-key='profit'] {
+  --key: var(--gold);
+}
+[data-key='loss'] {
+  --key: var(--clay);
+}
+.stick {
+  position: absolute;
+  right: 0;
+  bottom: calc((1 - var(--zero)) * 100%);
+  left: 0;
+  height: calc(var(--share) * 100%);
+}
+.half .bar {
+  height: max(3px, 100%);
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(var(--gold-lift), var(--gold));
+}
+.half .value {
+  bottom: calc(100% + 5px);
+}
+.stick[data-loss='true'] {
+  top: calc(var(--zero) * 100%);
+  bottom: auto;
+}
+.stick[data-loss='true'] .bar {
+  top: 0;
+  bottom: auto;
+  border-radius: 0 0 4px 4px;
+  background: var(--clay);
+  transform-origin: top;
+}
+.stick[data-loss='true'] .value {
+  top: calc(max(3px, 100%) + 5px);
+  bottom: auto;
+  color: var(--clay-text);
+}
+
+/* Grows once: transform and opacity only. */
+.charts[data-grow='true'] .bar {
+  animation: grow 620ms cubic-bezier(0.22, 0.9, 0.3, 1) backwards;
+  animation-delay: calc(var(--order) * 45ms);
+}
+.charts[data-grow='true'] :is(.value, .gap, .trend) {
+  animation: appear 350ms ease-out backwards;
+  animation-delay: calc(var(--order, 8) * 45ms + 380ms);
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.hover {
+  position: absolute;
+  top: 2.5rem;
+  left: calc(var(--axis) + (100% - var(--axis)) * var(--at));
+  z-index: 5;
+  width: 15rem;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #fffdfa;
+  box-shadow: var(--shadow-float);
+  font-size: var(--t-label);
+  pointer-events: none;
+  animation: lift 160ms var(--ease);
+}
+.hover[data-side='right'] {
+  margin-left: 2.5rem;
+}
+.hover[data-side='left'] {
+  margin-left: -17.5rem;
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.hover > p:first-child {
+  color: var(--ink-soft);
+}
+.hover h3 {
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+}
+.hover dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 6px 0;
+  border-top: 1px solid var(--grid);
+}
+.hover dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hover dt::before {
+  width: 8px;
+  height: 8px;
+}
+.hover dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--bold);
+}
+.doubt {
+  margin-top: 4px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--gold-pale);
+  color: var(--gold-text);
+}
+.hover small {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+@container page (max-width: 599px) {
+  /* Phones: only the bars move. */
+  .charts[data-grow='true'] .value {
+    animation: none;
+    text-shadow: none;
+  }
+  .charts {
+    --axis: 0px;
+    --bar: 74%;
+  }
+  .plot {
+    height: 13rem;
+    border: 0;
+  }
+  .years {
+    font-size: 0.6875rem;
+    letter-spacing: -0.02em;
+  }
+  .tick > span {
+    display: none;
+  }
+  .value,
+  .columns > button[data-latest='true'] .value {
+    font-size: 0.75rem;
+  }
+  .value em {
+    padding: 3px 4px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+  .gap {
+    writing-mode: vertical-rl;
+  }
+  .years i {
+    display: none;
+  }
+  .charts[data-many='true'] :is(.value, .years) {
+    font-size: 0.6875rem;
+    letter-spacing: -0.03em;
+  }
+}

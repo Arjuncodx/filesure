@@ -1,9 +1,8 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { formatDate, formatMoney } from '../../data/format'
 import type { Chapter } from '../../narrative/chapters'
 import { keptFrom100 } from '../../narrative/plain'
-import { Crystal, type Cut } from '../../shared/viz/Crystal'
 import { BigMoney } from '../../shared/ui/BigMoney'
 import { Prose } from '../../shared/ui/Prose'
 import { Sources } from '../../shared/ui/Sources'
@@ -18,13 +17,13 @@ interface Props {
   onClose: () => void
 }
 
-function Bar({ name, inr, tallest, cut }: { name: string; inr: number | null; tallest: number; cut: Cut }) {
+function Bar({ name, inr, tallest, tone }: { name: string; inr: number | null; tallest: number; tone: 'sales' | 'profit' | 'loss' | 'doubt' }) {
   return (
     <div className={styles.bar}>
       <dt>{name}</dt>
       <dd>
         <span className={styles.track}>
-          <Crystal lying cut={cut} share={Math.abs(inr ?? 0) / tallest} />
+          <span data-tone={tone} style={{ '--share': Math.abs(inr ?? 0) / tallest } as CSSProperties} />
         </span>
         <strong>{inr === null ? 'Not reported' : formatMoney(Math.abs(inr))}</strong>
       </dd>
@@ -113,12 +112,12 @@ export function YearDialog({ chapters, year, from, onChange, onClose }: Props) {
         </div>
         {record?.status === 'reported' && (
           <dl className={styles.bars}>
-            <Bar name="Sales" inr={record.revenue?.inr ?? null} tallest={tallest} cut={record.unitSuspicion ? 'warn' : 'sales'} />
+            <Bar name="Sales" inr={record.revenue?.inr ?? null} tallest={tallest} tone={record.unitSuspicion ? 'doubt' : 'sales'} />
             <Bar
               name={(profit ?? 0) < 0 ? 'Loss' : 'Profit'}
               inr={profit}
               tallest={tallest}
-              cut={record.unitSuspicion ? 'warn' : (profit ?? 0) < 0 ? 'loss' : 'solid'}
+              tone={record.unitSuspicion ? 'doubt' : (profit ?? 0) < 0 ? 'loss' : 'profit'}
             />
             {chapter.margin !== null && (
               <div className={styles.margin}>

@@ -28,7 +28,9 @@ describe('Overview', () => {
   it('answers the main questions from the sample filings', async () => {
     open()
     expect(await screen.findByRole('heading', { level: 1, name: /Sales grew 76% in two years/ })).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Profit grew 89%' })).getByText('Left as profit in 2024-25')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Sales in 2024-25' })).toHaveTextContent('₹11.25 crore76% morevs 2022-23')
+    expect(screen.getByRole('region', { name: 'Profit' })).toHaveTextContent('₹1.02 crore89% morevs 2022-23')
+    expect(screen.getByRole('region', { name: 'Kept from every ₹100' })).toHaveTextContent('₹9.10')
     const links = within(screen.getByRole('region', { name: '3 things to check' })).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/problems#issue-missing-years-1',
@@ -150,6 +152,8 @@ describe('asking questions', () => {
     open()
     await screen.findByText(/Sales grew 76%/)
     chooseFile(JSON.stringify(fileWith(accounts([[100, 10], [120, 12]]))))
+    const chat = await screen.findByRole('button', { name: 'Ask about this company' })
+    if (chat.getAttribute('aria-expanded') === 'false') await userEvent.click(chat)
     expect(await screen.findByRole('button', { name: 'Show insights' })).toBeInTheDocument()
   })
 })

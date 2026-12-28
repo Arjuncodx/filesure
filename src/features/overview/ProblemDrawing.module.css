@@ -4,26 +4,26 @@
   height: 40px;
 }
 .solid {
-  fill: var(--violet);
+  fill: var(--green-soft);
 }
 .pale {
-  fill: var(--violet-mid);
+  fill: #c3d5cb;
 }
 .warn {
   fill: var(--warn);
 }
 .gap {
   fill: none;
-  stroke: var(--ink-soft);
-  stroke-dasharray: 4 3;
-  stroke-width: 1.8;
+  stroke: var(--clay);
+  stroke-dasharray: 3.500 2.500;
+  stroke-width: 1.6;
 }
 .line {
   fill: none;
   stroke: var(--ink);
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2;
+  stroke-width: 1.6;
 }
 .cut {
   stroke: #fff;
