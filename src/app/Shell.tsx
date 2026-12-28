@@ -1,6 +1,8 @@
 import { CalendarRange, FolderOpen, House, TriangleAlert } from 'lucide-react'
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
+import { Chat } from '../features/assistant/Chat'
+import { useAssistant } from '../features/assistant/store'
 import { Logo } from '../shared/brand/Logo'
 import styles from './Shell.module.css'
 import { useCompany } from './store'
@@ -62,6 +64,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const { view, fileName, loadSample } = useCompany()
   const { pathname } = useLocation()
   const company = view.status === 'ready' ? view.analysis.company : null
+  const startCompany = useAssistant((state) => state.startCompany)
+  const chatName = company && `${company.name ?? ''}:${fileName ?? 'sample'}`
+  useEffect(() => {
+    if (chatName !== null) startCompany(chatName)
+  }, [chatName, startCompany])
 
   return (
     <div className={styles.shell}>
@@ -94,6 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {children}
         </div>
       </main>
+      {view.status === 'ready' && <Chat analysis={view.analysis} ownFile={fileName !== null} />}
     </div>
   )
 }

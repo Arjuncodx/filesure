@@ -10,7 +10,7 @@ import { useCompany } from './store'
 import { useScrollToTarget } from './useScrollToTarget'
 
 /** Loading and error states are the same for every page. */
-function WithCompany({ children }: { children: (analysis: Analysis) => ReactNode }) {
+function WithCompany({ children }: { children: (analysis: Analysis, ownFile: boolean) => ReactNode }) {
   const { view, fileName, loadSample } = useCompany()
   useScrollToTarget(view.status === 'ready')
 
@@ -24,7 +24,7 @@ function WithCompany({ children }: { children: (analysis: Analysis) => ReactNode
       </StatusMessage>
     )
   }
-  return children(view.analysis)
+  return children(view.analysis, fileName !== null)
 }
 
 export function App() {
@@ -39,7 +39,7 @@ export function App() {
   return (
     <Shell>
       <Routes>
-        <Route path="/" element={<WithCompany>{(analysis) => <Overview key={analysis.company.name} analysis={analysis} />}</WithCompany>} />
+        <Route path="/" element={<WithCompany>{(analysis, ownFile) => <Overview key={analysis.company.name} analysis={analysis} ownFile={ownFile} />}</WithCompany>} />
         <Route path="/story" element={<WithCompany>{(analysis) => <YearStory analysis={analysis} />}</WithCompany>} />
         <Route path="/problems" element={<WithCompany>{(analysis) => <Problems analysis={analysis} />}</WithCompany>} />
         <Route

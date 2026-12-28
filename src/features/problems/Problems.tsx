@@ -6,6 +6,7 @@ import { buildFindings, type Finding } from '../../narrative/findings'
 import { plainWords } from '../../narrative/plain'
 import { Prose } from '../../shared/ui/Prose'
 import { Sources } from '../../shared/ui/Sources'
+import { ExplainButton } from '../assistant/ExplainButton'
 import { ProblemPicture } from './pictures'
 import styles from './Problems.module.css'
 
@@ -45,7 +46,7 @@ function Answers({ finding }: { finding: Finding }) {
   )
 }
 
-function Serious({ finding }: { finding: Finding }) {
+function Serious({ finding, analysis }: { finding: Finding; analysis: Analysis }) {
   return (
     <li id={finding.id} className={`card ${styles.problem}`} data-drawn={finding.picture !== null}>
       {finding.picture && (
@@ -58,7 +59,10 @@ function Serious({ finding }: { finding: Finding }) {
         <p><Prose>{finding.meaning}</Prose></p>
         <Answers finding={finding} />
         {finding.possible && <Possible text={finding.possible} />}
-        <Sources sources={finding.sources} />
+        <div>
+          <ExplainButton analysis={analysis} question={`Explain this problem: ${finding.title}`} />
+          <Sources sources={finding.sources} />
+        </div>
       </div>
     </li>
   )
@@ -84,7 +88,7 @@ export function Problems({ analysis }: { analysis: Analysis }) {
       {main.shown.length > 0 && (
         <ul className={styles.list}>
           {main.shown.map((finding) => (
-            <Serious key={finding.id} finding={finding} />
+            <Serious key={finding.id} finding={finding} analysis={analysis} />
           ))}
         </ul>
       )}

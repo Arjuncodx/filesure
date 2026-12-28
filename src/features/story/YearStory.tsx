@@ -10,6 +10,7 @@ import { BigMoney } from '../../shared/ui/BigMoney'
 import { Prose } from '../../shared/ui/Prose'
 import { Sources } from '../../shared/ui/Sources'
 import { Columns, type ColumnItem } from '../../shared/viz/Columns'
+import { ExplainButton } from '../assistant/ExplainButton'
 import { useActiveId } from './useActiveId'
 import styles from './YearStory.module.css'
 
@@ -47,7 +48,7 @@ const columnOf = (record: YearRecord): ColumnItem => ({
   doubt: record.unitSuspicion !== null,
 })
 
-const ChapterSection = memo(function ChapterSection({ chapter, before }: { chapter: Chapter; before: YearRecord | null }) {
+const ChapterSection = memo(function ChapterSection({ chapter, before, analysis }: { chapter: Chapter; before: YearRecord | null; analysis: Analysis }) {
   const { record, figure, margin } = chapter
   const [allMoments, setAllMoments] = useState(false)
   const moments = allMoments ? chapter.moments : chapter.moments.slice(0, THRESHOLDS.eventsPerYear)
@@ -78,7 +79,10 @@ const ChapterSection = memo(function ChapterSection({ chapter, before }: { chapt
             <strong>Possible explanation:</strong> <Prose>{chapter.possible}</Prose>
           </p>
         )}
-        <Sources sources={chapter.sources} label="Show the filing" />
+        <div>
+          <ExplainButton analysis={analysis} question={`What happened in ${chapter.label}?`} />
+          <Sources sources={chapter.sources} label="Show the filing" />
+        </div>
       </div>
       {record && (
         <div className={styles.picture}>
@@ -167,6 +171,7 @@ export function YearStory({ analysis }: { analysis: Analysis }) {
             <ChapterSection
               key={chapter.year}
               chapter={chapter}
+              analysis={analysis}
               before={reliable.filter((item) => item.year < chapter.year).at(-1) ?? null}
             />
           ))}

@@ -1,0 +1,24 @@
+.explain {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--violet-deep);
+  font-size: var(--t-small);
+  font-weight: var(--bold);
+  white-space: nowrap;
+}
+.explain:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.explain[data-dark='true'] {
+  color: #fff;
+}
+.explain[data-dark='true']:focus-visible {
+  outline-color: #fff;
+}

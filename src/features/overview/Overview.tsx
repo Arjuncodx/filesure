@@ -7,6 +7,9 @@ import { summarize } from '../../data/story'
 import { buildChapters, type Chapter } from '../../narrative/chapters'
 import { buildFindings } from '../../narrative/findings'
 import { keptFrom100, plainOverview, plainWords, shortYear, type PlainOverview } from '../../narrative/plain'
+import { ExplainButton } from '../assistant/ExplainButton'
+import { Insights } from '../assistant/Insights'
+import { Pinned } from '../assistant/Pinned'
 import { BigMoney } from '../../shared/ui/BigMoney'
 import { Prose } from '../../shared/ui/Prose'
 import { Crystal } from '../../shared/viz/Crystal'
@@ -34,7 +37,7 @@ function Change({ text }: { text: string | null }) {
   )
 }
 
-function Profit({ plain }: { plain: PlainOverview }) {
+function Profit({ plain, analysis }: { plain: PlainOverview; analysis: Analysis }) {
   const { record, base } = plain
   if (!record.profit) return null
   const bars = [base, record].filter((item) => item !== null)
@@ -48,6 +51,7 @@ function Profit({ plain }: { plain: PlainOverview }) {
         <p>
           {loss ? 'Lost' : 'Left as profit'} in {shortYear(record.label)}
         </p>
+        <ExplainButton analysis={analysis} question={`Explain the ${loss ? 'loss' : 'profit'} in ${shortYear(record.label)}`} />
       </div>
       <div className={styles.pair} aria-hidden>
         {bars.map((item) => (
@@ -64,7 +68,7 @@ function Profit({ plain }: { plain: PlainOverview }) {
   )
 }
 
-function Margin({ plain }: { plain: PlainOverview }) {
+function Margin({ plain, analysis }: { plain: PlainOverview; analysis: Analysis }) {
   const { record, kept } = plain
   if (kept === null || !record.revenue || !record.profit) return null
   const lost = kept < 0
@@ -79,18 +83,20 @@ function Margin({ plain }: { plain: PlainOverview }) {
       <p>
         {lost ? 'The exact loss was' : 'Exactly'} {keptFrom100(Math.abs(record.profit.inr / record.revenue.inr))}. The rest went on costs.
       </p>
+      <ExplainButton analysis={analysis} question={`What does it mean to keep ₹${Math.abs(kept)} from every ₹100 of sales?`} />
     </section>
   )
 }
 
 interface PageProps {
   analysis: Analysis
+  ownFile: boolean
   chapters: Chapter[]
   onOpen: (year: number, from: HTMLElement) => void
 }
 
 /** Everything except the open story. Memoised, so opening a year never redraws the page behind it. */
-const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
+const Page = memo(function Page({ analysis, ownFile, chapters, onOpen }: PageProps) {
   const { company, trend, latestYear } = analysis
   const findings = useMemo(() => buildFindings(analysis), [analysis])
   const plain = useMemo(() => plainOverview(analysis), [analysis])
@@ -130,6 +136,7 @@ const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
                 {trend.length > points.length ? `The latest ${points.length} of ${trend.length} years. ` : ''}
                 {asTable ? 'Every figure in the chart' : 'Tap a year to read its story'}
               </p>
+              <ExplainButton analysis={analysis} onDark question="Explain how sales changed over the years" />
               <div className={styles.switch} role="group" aria-label="Show as">
                 <button type="button" aria-pressed={!asTable} onClick={() => setAsTable(false)}>
                   Chart
@@ -145,8 +152,8 @@ const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
       )}
 
       <div className={styles.cards}>
-        {plain && <Profit plain={plain} />}
-        {plain && <Margin plain={plain} />}
+        {plain && <Profit plain={plain} analysis={analysis} />}
+        {plain && <Margin plain={plain} analysis={analysis} />}
         <section className={`card ${styles.watch}`} aria-labelledby="watch">
           <h2 id="watch">{serious.length > 0 ? `${Math.min(3, serious.length)} ${serious.length === 1 ? 'thing' : 'things'} to check` : 'Nothing looks wrong'}</h2>
           <ul>
@@ -162,6 +169,9 @@ const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
           </ul>
         </section>
       </div>
+
+      <Insights analysis={analysis} ownFile={ownFile} />
+      <Pinned analysis={analysis} />
 
       <section className="section" aria-labelledby="years">
         <h2 id="years">What happened each year</h2>
@@ -209,13 +219,13 @@ const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
   )
 })
 
-export function Overview({ analysis }: { analysis: Analysis }) {
+export function Overview({ analysis, ownFile }: { analysis: Analysis; ownFile: boolean }) {
   const chapters = useMemo(() => buildChapters(analysis), [analysis])
   const [story, setStory] = useState<{ year: number; from: DOMRect | null }>({ year: chapters.at(-1)?.year ?? 0, from: null })
   const openYear = useCallback((year: number, from: HTMLElement) => setStory({ year, from: from.getBoundingClientRect() }), [])
   return (
     <>
-      <Page analysis={analysis} chapters={chapters} onOpen={openYear} />
+      <Page analysis={analysis} ownFile={ownFile} chapters={chapters} onOpen={openYear} />
       <YearDialog
         chapters={chapters}
         year={story.year}

@@ -1,0 +1,63 @@
+.answer {
+  display: grid;
+  gap: var(--s3);
+}
+.picture {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  padding: var(--s4) var(--s3);
+  border-radius: 14px;
+  background: var(--sunk);
+  font-size: var(--t-small);
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px var(--s4);
+  font-size: var(--t-label);
+}
+.key span::before {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--violet-mid);
+  content: '';
+}
+.key [data-key='profit']::before {
+  background: var(--violet);
+}
+.key [data-key='loss']::before {
+  background: var(--bad);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--s2);
+}
+.cards li {
+  padding: var(--s3);
+  border-radius: 14px;
+  background: var(--violet-pale);
+}
+.cards strong {
+  display: block;
+  font: var(--heavy) 1.5rem / 1.2 var(--head);
+  letter-spacing: -0.02em;
+}
+.cards span {
+  font-size: var(--t-label);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s3);
+  color: var(--ink-soft);
+  font-size: var(--t-label);
+}
+.links > * {
+  padding: 3px 0;
+}
