@@ -331,3 +331,11 @@
   margin-inline: -12px;
   padding: 4px 12px 24px;
 }
+@media (max-width: 719px) {
+  .chartTop {
+    flex-wrap: wrap;
+  }
+  .chartTop > p {
+    flex: 1 0 100%;
+  }
+}

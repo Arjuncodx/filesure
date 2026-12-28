@@ -44,7 +44,8 @@ function YearPicker({ label, value, years, onChange }: { label: string; value: s
         {years.map((record) => (
           <option key={record.year} value={shortYear(record.label)}>
             {shortYear(record.label)}
-            {record.status === 'missing' ? ' (missing)' : record.unitSuspicion ? ' (unit in doubt)' : ''}
+            {/* Left off the chosen year, where it would be cut short on a phone. The heading says it instead. */}
+            {shortYear(record.label) === value ? '' : record.status === 'missing' ? ' (missing)' : record.unitSuspicion ? ' (unit in doubt)' : ''}
           </option>
         ))}
       </select>
