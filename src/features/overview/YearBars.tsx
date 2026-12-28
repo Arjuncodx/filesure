@@ -1,7 +1,7 @@
-import type { CSSProperties } from 'react'
 import type { TrendPoint } from '../../data/chart'
 import { formatMoney } from '../../data/format'
 import { shortYear } from '../../narrative/plain'
+import { Crystal } from '../../shared/viz/Crystal'
 import styles from './YearBars.module.css'
 import { kindOf, salesText, spokenText } from './yearText'
 
@@ -17,16 +17,15 @@ export const shareOf = (points: TrendPoint[]) => {
   return (value: number | null) => Math.abs(value ?? 0) / tallest
 }
 
-/**
- * Sales as solid blocks, with profit as the green base on the same scale.
- * The depth is drawn with CSS shapes; growing a block only moves it, so nothing is laid out or repainted.
- */
+/** Sales as cut crystals, with profit as the white base on the same scale and a loss hanging below the floor. */
 export function YearBars({ points, latestYear, onOpen }: YearChartProps) {
   const share = shareOf(points)
   return (
     <div className={styles.chart}>
-      {points.map((point, index) => {
+      {points.map((point) => {
         const kind = kindOf(point)
+        const sales = share(point.revenue)
+        const cut = kind === 'doubt' ? 'warn' : point.year === latestYear ? 'now' : 'sales'
         return (
           <button
             key={point.year}
@@ -35,7 +34,6 @@ export function YearBars({ points, latestYear, onOpen }: YearChartProps) {
             data-kind={kind}
             data-latest={point.year === latestYear}
             aria-label={spokenText(point)}
-            style={{ '--sales': share(point.revenue), '--profit': share(point.profit), '--order': index } as CSSProperties}
             onClick={(event) => onOpen(point.year, event.currentTarget)}
           >
             <span className={styles.stage}>
@@ -48,29 +46,26 @@ export function YearBars({ points, latestYear, onOpen }: YearChartProps) {
               ) : (
                 <>
                   <span className={styles.window}>
-                    <span className={styles.block}>
-                      <span className={styles.cap} />
-                      <span className={styles.side} />
-                      <span className={styles.front} />
-                    </span>
-                    {kind === 'plain' && (
-                      <span className={`${styles.block} ${styles.profit}`}>
-                        <span className={styles.side} />
-                        <span className={styles.front} />
-                      </span>
-                    )}
+                    <Crystal share={sales} cut={cut} />
+                    {kind === 'plain' && <Crystal share={share(point.profit)} cut="profit" flat className={styles.profit} />}
                   </span>
-                  <span className={styles.track}>
-                    <span className={styles.value}>
+                  <span className={styles.value} style={{ transform: `translateY(${(1 - sales) * 100}%)` }}>
+                    <span>
                       {salesText(point)}
                       {kind === 'doubt' && <b>Unit in doubt</b>}
-                      {kind === 'loss' && <b>Loss {formatMoney(Math.abs(point.profit ?? 0))}</b>}
+                      {kind === 'loss' && <b>Lost {formatMoney(Math.abs(point.profit ?? 0))}</b>}
                     </span>
                   </span>
                 </>
               )}
             </span>
-            <span className={styles.floor}>{kind === 'loss' && <i />}</span>
+            <span className={styles.floor}>
+              {kind === 'loss' && (
+                <span style={{ height: `max(5px, calc(var(--room) * ${share(point.profit)}))` }}>
+                  <Crystal share={1} cut="loss" flat />
+                </span>
+              )}
+            </span>
             <span className={styles.label}>{shortYear(point.label)}</span>
           </button>
         )

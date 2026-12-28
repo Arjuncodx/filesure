@@ -3,6 +3,7 @@ import { compareWithLastReliableYear, marginOf } from '../data/derive'
 import { formatDate, formatMoney, formatPercent } from '../data/format'
 import { findOutOfSequence } from '../data/quality'
 import type { SourceRef, YearRecord } from '../data/types'
+import { momentText } from './moments'
 import { shortYear } from './plain'
 
 /** Each year as a short chapter. Titles and sentences follow from the figures; none is written for one company. */
@@ -71,11 +72,11 @@ function titleOf(record: YearRecord, years: YearRecord[]): string {
 
 function sentencesOf(record: YearRecord, years: YearRecord[]): string[] {
   const { revenue, profit, unitSuspicion } = record
-  if (record.status === 'missing') return ['No accounts for this year are in the data, so sales and profit are not reported.', 'We left a gap. Nothing is estimated.']
+  if (record.status === 'missing') return ['There are no accounts for this year in the data, so sales and profit are not reported.', 'We left a gap. We did not guess.']
   if (unitSuspicion && revenue) {
     return [
       `Sales were filed as ${formatMoney(revenue.inr)}, about ${Math.round(unitSuspicion.timesOff)} times ${unitSuspicion.revenueIfLikely > revenue.inr ? 'smaller' : 'larger'} than nearby years.`,
-      'We kept the figure as filed and left it out of every growth figure.',
+      'We kept the figure as filed and left it out of all growth figures.',
     ]
   }
   const lines = [
@@ -88,7 +89,7 @@ function sentencesOf(record: YearRecord, years: YearRecord[]): string[] {
         : 'Sales are not reported.',
   ]
   const comparison = compareWithLastReliableYear(years, record.year, 'revenue')
-  if (record.startedOn) lines.push(`It was not a full year: the company was registered on ${formatDate(record.startedOn)}.`)
+  if (record.startedOn) lines.push(`It was a short year: the company only began on ${formatDate(record.startedOn)}.`)
   else if (comparison?.from && comparison.change.kind === 'percent' && comparison.change.direction !== 'flat') {
     const { ratio } = comparison.change
     lines.push(`Sales were ${formatPercent(Math.abs(ratio))} ${ratio > 0 ? 'higher' : 'lower'} than in ${shortYear(comparison.from)}.`)
@@ -98,8 +99,9 @@ function sentencesOf(record: YearRecord, years: YearRecord[]): string[] {
 
 export function buildChapters({ company, story }: Analysis): Chapter[] {
   const doubtful = findOutOfSequence(company.filings)
-  return story.map(({ year, label, tone, possible, sources }): Chapter => {
+  return story.map(({ year, label, tone, sources }): Chapter => {
     const record = company.years.find((item) => item.year === year) ?? null
+    const doubt = record?.unitSuspicion
     const loss = record?.profit && record.profit.inr < 0 && !record.unitSuspicion ? record.profit.inr : null
     return {
       year,
@@ -108,7 +110,9 @@ export function buildChapters({ company, story }: Analysis): Chapter[] {
       tone,
       figure: loss !== null ? { label: 'Loss', inr: Math.abs(loss) } : record?.revenue ? { label: 'Sales', inr: record.revenue.inr } : null,
       sentences: record ? sentencesOf(record, company.years) : ['No accounts for this year are in the data.'],
-      possible,
+      possible: doubt
+        ? `The amounts may be in ${doubt.likelyUnit}. Sales would then be ${formatMoney(doubt.revenueIfLikely)}${doubt.profitIfLikely === null ? '' : `, with ${doubt.profitIfLikely < 0 ? 'a loss' : 'profit'} of ${formatMoney(Math.abs(doubt.profitIfLikely))}`}.`
+        : null,
       margin: record ? marginOf(record) : null,
       record,
       sources,
@@ -116,7 +120,7 @@ export function buildChapters({ company, story }: Analysis): Chapter[] {
         .filter((event) => event.year === year)
         .map((event) => ({
           kind: kindOf(event.filing.form),
-          text: event.text,
+          text: momentText(event),
           filed: event.filing.filed.iso,
           dateInDoubt: doubtful.has(event.filing),
         })),

@@ -1,18 +1,18 @@
 .scroll {
-  height: 19.5rem;
+  height: 20.25rem;
   overflow: auto;
 }
 .scroll table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   font-variant-numeric: tabular-nums;
 }
 .scroll th,
 .scroll td {
   height: 31px;
   padding: 0 0 0 12px;
-  border-top: 1px solid var(--navy-line);
+  border-top: 1px solid rgb(255 255 255 / 0.25);
   text-align: right;
   white-space: nowrap;
 }
@@ -22,32 +22,32 @@
 }
 .scroll thead th {
   border: 0;
-  color: var(--navy-soft);
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-size: var(--t-label);
+  font-weight: var(--regular);
 }
 .scroll tbody th {
-  font-weight: 600;
+  font-weight: var(--bold);
 }
 .scroll small {
   margin-left: 8px;
-  color: var(--warn);
-  font-size: 0.75rem;
+  color: #ffe2b0;
+  font-size: var(--t-label);
+  font-weight: var(--bold);
 }
 .scroll td[data-loss='true'] {
-  color: var(--bad-light);
+  color: #ffe0d8;
 }
 @media (max-width: 719px) {
   .scroll {
     height: auto;
-    font-size: var(--text-sm);
+    font-size: var(--t-small);
   }
   .scroll small {
     display: block;
     margin: 0;
   }
   .scroll table {
-    font-size: var(--text-sm);
+    font-size: var(--t-small);
   }
   .scroll th,
   .scroll td {

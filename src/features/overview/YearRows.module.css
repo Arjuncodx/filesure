@@ -3,81 +3,56 @@
 }
 .row {
   display: grid;
-  grid-template-columns: 3.6rem minmax(0, 1fr) 6.1rem;
+  grid-template-columns: 3.9rem minmax(0, 1fr) 6.7rem;
   align-items: center;
   gap: 10px;
-  min-height: 46px;
+  min-height: 50px;
   padding: 0;
   border: 0;
-  border-top: 1px solid var(--navy-line);
+  border-top: 1px solid rgb(255 255 255 / 0.22);
   background: none;
   color: #fff;
   text-align: left;
 }
 .row:active {
-  background: var(--navy-raised);
+  background: var(--violet-deep);
 }
 .row:focus-visible {
   outline-color: #fff;
 }
 .label {
-  color: var(--navy-soft);
-  font-size: var(--text-sm);
-  font-weight: 550;
+  font-size: var(--t-label);
 }
 .track {
   position: relative;
-  height: 20px;
+  height: 24px;
   overflow: hidden;
-  border-left: 2px solid #6f86a0;
+  border-left: 2px solid var(--violet-mid);
 }
-.sales,
-.profit {
-  position: absolute;
-  inset: 0;
-  border-radius: 0 3px 3px 0;
-  background: linear-gradient(90deg, #1f4fd8, #3b6cf5);
-  transform: translateX(calc((var(--sales) - 1) * 100%));
-  animation: slide 400ms var(--ease) calc(var(--order) * 20ms) backwards;
+.track > * {
+  animation: slide 400ms var(--ease) backwards;
 }
 .profit {
-  border-right: 2px solid var(--navy);
-  border-radius: 0;
-  background: #19b78f;
-  transform: translateX(calc((var(--profit) - 1) * 100%));
-}
-.row[data-latest='true'] .sales {
-  background: linear-gradient(90deg, #3f6ff5, #6f95ff);
-}
-.row[data-kind='loss'] .profit {
-  background: #ff6a54;
-}
-.row[data-kind='doubt'] .sales {
-  background: var(--warn);
+  border-right: 2px solid var(--violet-deep);
 }
 .row[data-kind='missing'] .track {
-  border: 1.5px dashed #6f86a0;
-}
-.row[data-kind='missing'] .sales {
-  display: none;
+  border: 2px dashed var(--violet-mid);
+  border-radius: 5px;
 }
 .value {
-  font: 650 0.9375rem / 1.2 var(--head);
-  letter-spacing: -0.02em;
+  font: var(--bold) 1rem / 1.25 var(--head);
   text-align: right;
 }
 .row[data-kind='missing'] .value {
-  color: var(--navy-soft);
-  font: 500 var(--text-sm) / 1.2 var(--sans);
+  font: var(--regular) var(--t-label) / 1.25 var(--sans);
 }
 .value b {
   display: block;
-  color: var(--bad-light);
-  font: 600 0.75rem / 1.35 var(--sans);
-  letter-spacing: 0;
+  color: #ffe0d8;
+  font: var(--bold) var(--t-label) / 1.35 var(--sans);
 }
 .row[data-kind='doubt'] .value b {
-  color: var(--warn);
+  color: #ffe2b0;
 }
 @keyframes slide {
   from {

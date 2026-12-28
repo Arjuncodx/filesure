@@ -12,7 +12,7 @@
   overscroll-behavior: contain;
 }
 .dialog::backdrop {
-  background: rgb(11 27 43 / 0.55);
+  background: rgb(42 31 61 / 0.55);
 }
 .content {
   display: grid;
@@ -27,8 +27,8 @@
 }
 .top p {
   flex: 1;
-  color: var(--accent-ink);
-  font-weight: 650;
+  color: var(--violet-deep);
+  font-weight: var(--bold);
 }
 .top button {
   display: grid;
@@ -40,7 +40,7 @@
   background: none;
 }
 .top button:hover:enabled {
-  background: var(--surface-sunk);
+  background: var(--sunk);
 }
 .top button:active:enabled {
   transform: scale(0.94);
@@ -56,6 +56,7 @@
 }
 .words h2 {
   font-size: 2rem;
+  line-height: 1.1;
 }
 .figure {
   margin: var(--s2) 0;
@@ -64,7 +65,7 @@
   color: var(--ink-soft);
 }
 .figure > span:last-child {
-  font-size: 3.75rem;
+  font-size: 4rem;
 }
 .figure[data-loss='true'] > span:last-child {
   color: var(--bad-ink);
@@ -72,14 +73,8 @@
 .none {
   margin: var(--s2) 0;
   color: var(--ink-soft);
-  font: 700 2.25rem / 1.2 var(--head);
+  font: var(--heavy) 2.25rem / 1.2 var(--head);
   letter-spacing: -0.03em;
-}
-.possible {
-  margin-top: var(--s2);
-  padding: var(--s3) var(--s4);
-  border-radius: var(--radius-sm);
-  background: var(--warn-wash);
 }
 .bars {
   display: grid;
@@ -93,7 +88,7 @@
 }
 .bars dt {
   color: var(--ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--t-small);
 }
 .bar dd {
   display: grid;
@@ -103,30 +98,18 @@
 }
 .bar strong,
 .margin dd {
-  font-weight: 650;
+  font-weight: var(--bold);
   text-align: right;
 }
 .track {
-  height: 14px;
+  position: relative;
+  height: 18px;
   overflow: hidden;
-  border-radius: 4px;
-  background: var(--surface-sunk);
+  border-radius: 0 4px 4px 0;
+  background: var(--sunk);
 }
-.track span {
-  display: block;
-  height: 100%;
-  background: var(--blue);
-  transform: translateX(calc((var(--share) - 1) * 100%));
-  transition: transform var(--panel) var(--ease);
-}
-.bar[data-tone='profit'] .track span {
-  background: var(--good);
-}
-.bar[data-tone='loss'] .track span {
-  background: var(--bad);
-}
-.bar[data-tone='doubt'] .track span {
-  background: var(--warn);
+.margin {
+  grid-template-columns: minmax(0, 1fr) 7rem;
 }
 .moments {
   display: grid;
@@ -137,14 +120,14 @@
 .moments li {
   display: grid;
   padding-left: var(--s4);
-  border-left: 3px solid var(--blue-light);
+  border-left: 3px solid var(--violet-light);
 }
 .moments li[data-doubt='true'] {
   border-color: var(--warn);
 }
 .moments small {
   color: var(--ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--t-small);
 }
 @media (max-width: 599px) {
   .content {

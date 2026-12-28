@@ -28,8 +28,8 @@ describe('Overview', () => {
   it('answers the main questions from the sample filings', async () => {
     open()
     expect(await screen.findByRole('heading', { level: 1, name: /Sales grew 76% in two years/ })).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Profit' })).getByText('89% more than 2022-23')).toBeInTheDocument()
-    const links = within(screen.getByRole('region', { name: 'Watch out for' })).getAllByRole('link')
+    expect(within(screen.getByRole('region', { name: 'Profit grew 89%' })).getByText('Left as profit in 2024-25')).toBeInTheDocument()
+    const links = within(screen.getByRole('region', { name: '3 things to check' })).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/problems#issue-missing-years-1',
       '/problems#issue-units-1',

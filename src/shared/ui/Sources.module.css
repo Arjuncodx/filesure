@@ -1,11 +1,11 @@
 .sources {
-  font-size: var(--text-sm);
+  font-size: var(--t-small);
 }
 .sources summary {
   width: fit-content;
   padding: var(--s2) 0;
-  color: var(--accent-ink);
-  font-weight: 500;
+  color: var(--violet-deep);
+  font-weight: var(--regular);
 }
 .sources li {
   display: grid;
@@ -16,7 +16,7 @@
 }
 .sources strong {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: var(--regular);
   overflow-wrap: anywhere;
 }
 @media (max-width: 599px) {

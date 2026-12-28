@@ -5,7 +5,7 @@ export function BigMoney({ inr, className = '' }: { inr: number; className?: str
   const text = formatMoney(inr)
   const [, sign = '', digits = text, unit = ''] = /^(−?)₹([\d,.]+)\s?(.*)$/.exec(text) ?? []
   return (
-    <span className={`money ${className}`}>
+    <span className={`number ${className}`}>
       <small>{sign}₹</small>
       {digits}
       {unit && <small> {unit}</small>}

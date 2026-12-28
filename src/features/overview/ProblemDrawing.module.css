@@ -4,10 +4,10 @@
   height: 40px;
 }
 .solid {
-  fill: var(--blue);
+  fill: var(--violet);
 }
 .pale {
-  fill: #bfd0fb;
+  fill: var(--violet-mid);
 }
 .warn {
   fill: var(--warn);

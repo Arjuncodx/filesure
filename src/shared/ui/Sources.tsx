@@ -2,10 +2,10 @@ import type { SourceRef } from '../../data/types'
 import styles from './Sources.module.css'
 
 const FIELDS: Record<string, string> = {
-  revenue: 'Revenue',
+  revenue: 'Sales',
   profit: 'Profit',
   unit: 'Unit',
-  filed: 'Filing date',
+  filed: 'Filed on',
   financial_year: 'Financial year',
 }
 
@@ -13,8 +13,8 @@ const FIELDS: Record<string, string> = {
 export function Sources({ sources }: { sources: SourceRef[] }) {
   if (sources.length === 0) return null
   return (
-    <details className={styles.sources}>
-      <summary>Show source figures</summary>
+    <details className={`details ${styles.sources}`}>
+      <summary>See details</summary>
       <ul>
         {sources.map((source, index) => (
           <li key={`${source.path}-${index}`}>

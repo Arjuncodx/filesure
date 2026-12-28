@@ -13,11 +13,25 @@ export interface PlainOverview {
   base: YearRecord | null
   salesChange: string | null
   profitChange: string | null
+  /** The profit card's point, e.g. "Profit grew 89%". */
+  profitHeadline: string
   /** Rupees kept from every ₹100, rounded for speech. */
   kept: number | null
 }
 
 export const shortYear = (label: string): string => label.replace('FY', '')
+
+/** The data layer's wording in everyday terms. Figures are never touched. */
+export const plainWords = (text: string): string =>
+  text
+    .replace(/FY(?=\d{4}-\d{2})/g, '')
+    .replace(/\bRevenue\b/g, 'Sales')
+    .replace(/\brevenue\b/g, 'sales')
+    .replace(/\bSales (is|was)\b/g, (_, verb: string) => `Sales ${verb === 'is' ? 'are' : 'were'}`)
+    .replace(/\bsales (is|was)\b/g, (_, verb: string) => `sales ${verb === 'is' ? 'are' : 'were'}`)
+
+/** 0.091 -> ₹9.10 kept from every ₹100 of sales */
+export const keptFrom100 = (margin: number): string => `${margin < 0 ? '−' : ''}₹${Math.abs(margin * 100).toFixed(2)}`
 
 export function plainOverview({ company }: Analysis): PlainOverview | null {
   const { years } = company
@@ -49,6 +63,16 @@ export function plainOverview({ company }: Analysis): PlainOverview | null {
     headline = first + second
   }
 
+  const profitNow = record.profit?.inr ?? null
+  const profitHeadline =
+    profitNow === null
+      ? 'Profit is not reported'
+      : profitNow < 0
+        ? 'The company lost money'
+        : profitRatio === null || profitRatio === 0
+          ? 'The company made a profit'
+          : `Profit ${profitRatio > 0 ? 'grew' : 'fell'} ${formatPercent(Math.abs(profitRatio))}`
+
   const words = (value: number | null) =>
     value === null || !base || value === 0
       ? null
@@ -59,6 +83,7 @@ export function plainOverview({ company }: Analysis): PlainOverview | null {
     base,
     salesChange: words(ratio),
     profitChange: words(profitRatio),
+    profitHeadline,
     kept: margin === null ? null : Math.round(margin * 100),
   }
 }

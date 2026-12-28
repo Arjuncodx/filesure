@@ -6,7 +6,7 @@
   padding: var(--s8) 0;
 }
 .message h2 {
-  font: 500 var(--text-lead) / 1.25 var(--serif);
+  font: var(--regular) var(--t-section) / 1.25 var(--head);
 }
 .message p {
   color: var(--ink-soft);
@@ -18,7 +18,7 @@
   white-space: nowrap;
   padding: var(--s1) var(--s3);
   border-radius: var(--radius-sm);
-  background: var(--accent-wash);
+  background: var(--violet-pale);
   color: var(--ink);
-  font-size: var(--text-sm);
+  font-size: var(--t-small);
 }

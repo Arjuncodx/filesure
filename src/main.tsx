@@ -1,5 +1,5 @@
-import '@fontsource-variable/figtree/index.css'
-import '@fontsource-variable/schibsted-grotesk/index.css'
+import '@fontsource-variable/plus-jakarta-sans/index.css'
+import '@fontsource-variable/bricolage-grotesque/index.css'
 import './app/tokens.css'
 import './app/global.css'
 import { StrictMode } from 'react'

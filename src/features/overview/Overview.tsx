@@ -2,13 +2,14 @@ import { ArrowDownRight, ArrowUpRight, ChevronRight } from 'lucide-react'
 import { memo, useCallback, useMemo, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import type { Analysis } from '../../data/analyze'
-import { formatMargin, formatMoney } from '../../data/format'
+import { formatMoney } from '../../data/format'
 import { summarize } from '../../data/story'
-import type { CheckId } from '../../data/types'
 import { buildChapters, type Chapter } from '../../narrative/chapters'
-import { plainOverview, shortYear, type PlainOverview } from '../../narrative/plain'
+import { buildFindings } from '../../narrative/findings'
+import { keptFrom100, plainOverview, plainWords, shortYear, type PlainOverview } from '../../narrative/plain'
 import { BigMoney } from '../../shared/ui/BigMoney'
 import { Prose } from '../../shared/ui/Prose'
+import { Crystal } from '../../shared/viz/Crystal'
 import { useMedia } from '../../shared/ui/useMedia'
 import styles from './Overview.module.css'
 import { ProblemDrawing } from './ProblemDrawing'
@@ -20,14 +21,6 @@ import { YearRows } from './YearRows'
 /** The chart stays readable up to this many years. Older ones are on the Year by year page. */
 const YEARS_SHOWN = 12
 const PROBLEMS_SHOWN = 5
-
-const SHORT: Partial<Record<CheckId, string>> = {
-  'missing-years': 'A year is missing',
-  units: 'A unit looks wrong',
-  dates: 'Dates don’t add up',
-  duplicates: 'A filing is listed twice',
-  revisions: 'Accounts were revised',
-}
 
 function Change({ text }: { text: string | null }) {
   if (!text) return null
@@ -50,14 +43,19 @@ function Profit({ plain }: { plain: PlainOverview }) {
   return (
     <section className={`card ${styles.profit}`} aria-labelledby="profit">
       <div>
-        <h2 id="profit">{loss ? 'Loss' : 'Profit'}</h2>
+        <h2 id="profit">{plain.profitHeadline}</h2>
         <BigMoney inr={Math.abs(record.profit.inr)} className={styles.medium} />
-        <Change text={plain.profitChange} />
+        <p>
+          {loss ? 'Lost' : 'Left as profit'} in {shortYear(record.label)}
+        </p>
       </div>
       <div className={styles.pair} aria-hidden>
         {bars.map((item) => (
-          <span key={item.year} data-now={item === record} data-loss={(item.profit?.inr ?? 0) < 0}>
-            <i style={{ '--share': Math.abs(item.profit?.inr ?? 0) / tallest } as CSSProperties} />
+          <span key={item.year}>
+            <strong>{formatMoney(Math.abs(item.profit?.inr ?? 0)).replace(' crore', ' cr')}</strong>
+            <i>
+              <Crystal share={Math.abs(item.profit?.inr ?? 0) / tallest} cut={(item.profit?.inr ?? 0) < 0 ? 'loss' : item === record ? 'solid' : 'sales'} />
+            </i>
             <small>{shortYear(item.label)}</small>
           </span>
         ))}
@@ -73,12 +71,14 @@ function Margin({ plain }: { plain: PlainOverview }) {
   return (
     <section className={`card ${styles.margin}`} aria-labelledby="margin">
       <h2 id="margin">
-        {lost ? 'Loses' : 'Keeps'} <strong data-loss={lost}>₹{Math.abs(kept)}</strong> {lost ? 'for' : 'of'} every ₹100 it earns
+        <strong data-loss={lost}>₹{Math.abs(kept)}</strong> {lost ? 'lost for' : 'kept from'} every ₹100 of sales
       </h2>
       <div className={styles.hundred} data-loss={lost} style={{ '--kept': Math.min(100, Math.abs(kept)) } as CSSProperties} aria-hidden>
         <span />
       </div>
-      <p>Profit margin {formatMargin(record.profit.inr / record.revenue.inr)}</p>
+      <p>
+        {lost ? 'The exact loss was' : 'Exactly'} {keptFrom100(Math.abs(record.profit.inr / record.revenue.inr))}. The rest went on costs.
+      </p>
     </section>
   )
 }
@@ -91,20 +91,21 @@ interface PageProps {
 
 /** Everything except the open story. Memoised, so opening a year never redraws the page behind it. */
 const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
-  const { company, trend, issues, latestYear } = analysis
+  const { company, trend, latestYear } = analysis
+  const findings = useMemo(() => buildFindings(analysis), [analysis])
   const plain = useMemo(() => plainOverview(analysis), [analysis])
   const points = useMemo(() => trend.slice(-YEARS_SHOWN), [trend])
   const [asTable, setAsTable] = useState(false)
   const phone = useMedia('(max-width: 899px)')
 
   const Chart = phone ? YearRows : YearBars
-  const serious = issues.filter((issue) => issue.severity !== 'low')
+  const serious = findings.filter((finding) => finding.serious)
   const summary = plain ? null : summarize(company, latestYear)
 
   return (
     <>
-      <h1 className={styles.headline}>
-        <Prose>{plain?.headline ?? summary?.sentence ?? ''}</Prose>
+      <h1 className="title">
+        <Prose>{plain?.headline ?? plainWords(summary?.sentence ?? '')}</Prose>
       </h1>
 
       {trend.length > 0 && (
@@ -119,7 +120,7 @@ const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
             )}
             <ul className={styles.legend} aria-label="Colours in the chart">
               <li data-key="sales">Sales</li>
-              <li data-key="profit">Profit, part of sales</li>
+              <li data-key="profit">Part kept as profit</li>
               <li data-key="loss">Loss</li>
             </ul>
           </div>
@@ -127,7 +128,7 @@ const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
             <div className={styles.chartTop}>
               <p>
                 {trend.length > points.length ? `The latest ${points.length} of ${trend.length} years. ` : ''}
-                {asTable ? 'Every figure in the chart' : 'Choose a year to read its story'}
+                {asTable ? 'Every figure in the chart' : 'Tap a year to read its story'}
               </p>
               <div className={styles.switch} role="group" aria-label="Show as">
                 <button type="button" aria-pressed={!asTable} onClick={() => setAsTable(false)}>
@@ -147,13 +148,13 @@ const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
         {plain && <Profit plain={plain} />}
         {plain && <Margin plain={plain} />}
         <section className={`card ${styles.watch}`} aria-labelledby="watch">
-          <h2 id="watch">{serious.length > 0 ? 'Watch out for' : 'No serious problems found'}</h2>
+          <h2 id="watch">{serious.length > 0 ? `${Math.min(3, serious.length)} ${serious.length === 1 ? 'thing' : 'things'} to check` : 'Nothing looks wrong'}</h2>
           <ul>
-            {serious.slice(0, 3).map((issue) => (
-              <li key={issue.id}>
-                <Link to={`/problems#${issue.id}`} aria-label={issue.title}>
-                  <ProblemDrawing check={issue.check} />
-                  <span>{SHORT[issue.check] ?? issue.title}</span>
+            {serious.slice(0, 3).map((finding) => (
+              <li key={finding.id}>
+                <Link to={`/problems#${finding.id}`} aria-label={finding.title}>
+                  <ProblemDrawing check={finding.check} />
+                  <span>{finding.short}</span>
                   <ChevronRight size={18} aria-hidden />
                 </Link>
               </li>
@@ -162,8 +163,8 @@ const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
         </section>
       </div>
 
-      <section className={styles.section} aria-labelledby="years">
-        <h2 id="years">What happened, year by year</h2>
+      <section className="section" aria-labelledby="years">
+        <h2 id="years">What happened each year</h2>
         <ol className={styles.years} style={{ '--rows': Math.ceil(Math.min(chapters.length, YEARS_SHOWN) / 3) } as CSSProperties}>
           {chapters.slice(-YEARS_SHOWN).map((chapter) => (
             <li key={chapter.year}>
@@ -184,23 +185,23 @@ const Page = memo(function Page({ analysis, chapters, onOpen }: PageProps) {
       </section>
 
       {serious.length > 0 && (
-        <section className={styles.section} aria-labelledby="found">
-          <h2 id="found">What looked wrong, and what we did</h2>
+        <section className="section" aria-labelledby="found">
+          <h2 id="found">What looked wrong, and what we did about it</h2>
           <ul className={styles.found}>
-            {serious.slice(0, PROBLEMS_SHOWN).map((issue) => (
-              <li key={issue.id}>
-                <ProblemDrawing check={issue.check} />
+            {serious.slice(0, PROBLEMS_SHOWN).map((finding) => (
+              <li key={finding.id}>
+                <ProblemDrawing check={finding.check} />
                 <h3>
-                  <Prose>{issue.title}</Prose>
+                  <Prose>{finding.title}</Prose>
                 </h3>
                 <p>
-                  <Prose>{issue.handled}</Prose>
+                  <Prose>{finding.done}</Prose>
                 </p>
               </li>
             ))}
           </ul>
           <Link className="button" to="/problems">
-            See all {issues.length} findings
+            See all {findings.length} things we found
           </Link>
         </section>
       )}

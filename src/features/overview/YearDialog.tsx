@@ -1,7 +1,9 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useEffect, useRef, type CSSProperties } from 'react'
-import { formatDate, formatMargin, formatMoney } from '../../data/format'
+import { useEffect, useRef } from 'react'
+import { formatDate, formatMoney } from '../../data/format'
 import type { Chapter } from '../../narrative/chapters'
+import { keptFrom100 } from '../../narrative/plain'
+import { Crystal, type Cut } from '../../shared/viz/Crystal'
 import { BigMoney } from '../../shared/ui/BigMoney'
 import { Prose } from '../../shared/ui/Prose'
 import { Sources } from '../../shared/ui/Sources'
@@ -16,13 +18,13 @@ interface Props {
   onClose: () => void
 }
 
-function Bar({ name, inr, tallest, tone }: { name: string; inr: number | null; tallest: number; tone: string }) {
+function Bar({ name, inr, tallest, cut }: { name: string; inr: number | null; tallest: number; cut: Cut }) {
   return (
-    <div className={styles.bar} data-tone={tone}>
+    <div className={styles.bar}>
       <dt>{name}</dt>
       <dd>
         <span className={styles.track}>
-          <span style={{ '--share': Math.abs(inr ?? 0) / tallest } as CSSProperties} />
+          <Crystal lying cut={cut} share={Math.abs(inr ?? 0) / tallest} />
         </span>
         <strong>{inr === null ? 'Not reported' : formatMoney(Math.abs(inr))}</strong>
       </dd>
@@ -104,24 +106,24 @@ export function YearDialog({ chapters, year, from, onChange, onClose }: Props) {
             </p>
           ))}
           {chapter.possible && (
-            <p className={styles.possible}>
+            <p className="possible">
               <strong>Possible explanation:</strong> <Prose>{chapter.possible}</Prose>
             </p>
           )}
         </div>
         {record?.status === 'reported' && (
           <dl className={styles.bars}>
-            <Bar name="Sales" inr={record.revenue?.inr ?? null} tallest={tallest} tone={record.unitSuspicion ? 'doubt' : 'sales'} />
+            <Bar name="Sales" inr={record.revenue?.inr ?? null} tallest={tallest} cut={record.unitSuspicion ? 'warn' : 'sales'} />
             <Bar
               name={(profit ?? 0) < 0 ? 'Loss' : 'Profit'}
               inr={profit}
               tallest={tallest}
-              tone={record.unitSuspicion ? 'doubt' : (profit ?? 0) < 0 ? 'loss' : 'profit'}
+              cut={record.unitSuspicion ? 'warn' : (profit ?? 0) < 0 ? 'loss' : 'solid'}
             />
             {chapter.margin !== null && (
               <div className={styles.margin}>
-                <dt>Margin</dt>
-                <dd>{formatMargin(chapter.margin)}</dd>
+                <dt>{chapter.margin < 0 ? 'Lost for every ₹100 of sales' : 'Kept from every ₹100 of sales'}</dt>
+                <dd>{keptFrom100(Math.abs(chapter.margin))}</dd>
               </div>
             )}
           </dl>
