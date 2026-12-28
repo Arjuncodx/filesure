@@ -99,6 +99,38 @@ describe('Problems found', () => {
   })
 })
 
+describe('Compare years', () => {
+  it('starts with the latest two reliable years and gives a verdict', async () => {
+    open('/compare')
+    expect(await screen.findByRole('heading', { level: 1, name: '2024-25 had 76% more sales and 89% more profit than 2022-23.' })).toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'with' }), '2019-20')
+    expect(screen.getByRole('heading', { level: 1, name: /From 2019-20 to 2022-23, the company went from loss to profit/ })).toBeInTheDocument()
+  })
+  it('will not compare a year whose unit is in doubt, or a missing one', async () => {
+    open('/compare?a=2022-23&b=2023-24')
+    expect(await screen.findByRole('heading', { level: 1, name: /Don’t compare these yet/ })).toBeInTheDocument()
+    expect(screen.getAllByText('Can’t compare')).toHaveLength(3)
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'with' }), '2020-21')
+    expect(screen.getByRole('heading', { level: 1, name: /2020-21 is not reported/ })).toBeInTheDocument()
+    expect(screen.queryByText(/₹0/)).toBeNull()
+  })
+})
+
+describe('Filings', () => {
+  it('lists every record, including the repeated copy, and filters them', async () => {
+    open('/filings')
+    const total = (JSON.parse(realJson) as { filings: unknown[] }).filings.length
+    expect(await screen.findByRole('heading', { level: 1, name: `${total - 1} filings tell this story` })).toBeInTheDocument()
+    expect(screen.getAllByText('Repeated copy, not counted')).toHaveLength(1)
+    await userEvent.type(screen.getByRole('searchbox'), 'loan')
+    expect(await screen.findByText(`2 of ${total} match`)).toBeInTheDocument()
+    await userEvent.type(screen.getByRole('searchbox'), ' zebra')
+    await userEvent.click(await screen.findByRole('button', { name: 'Show all filings' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Table' }))
+    expect(screen.getAllByRole('row')).toHaveLength(total + 1)
+  })
+})
+
 describe('asking questions', () => {
   it('falls back to fixed rules, says so, and can keep the answer on the Overview', async () => {
     open()

@@ -1,4 +1,4 @@
-import { CalendarRange, FolderOpen, House, TriangleAlert } from 'lucide-react'
+import { CalendarRange, Files, FolderOpen, House, Scale, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { Chat } from '../features/assistant/Chat'
@@ -11,6 +11,8 @@ const PAGES = [
   { to: '/', label: 'Overview', short: 'Overview', Icon: House },
   { to: '/story', label: 'Year by year', short: 'Years', Icon: CalendarRange },
   { to: '/problems', label: 'Problems found', short: 'Problems', Icon: TriangleAlert },
+  { to: '/compare', label: 'Compare years', short: 'Compare', Icon: Scale },
+  { to: '/filings', label: 'Filings', short: 'Filings', Icon: Files },
 ]
 
 function OpenFile() {

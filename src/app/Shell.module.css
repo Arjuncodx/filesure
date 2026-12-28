@@ -156,9 +156,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@media (max-width: 1099px) {
+@media (max-width: 1379px) {
   .company small {
     display: none;
+  }
+}
+@media (max-width: 1199px) {
+  .company {
+    visibility: hidden;
+  }
+  .nav a {
+    padding: 0 10px;
   }
 }
 @media (max-width: 899px) {
@@ -168,6 +176,7 @@
   }
   .company {
     padding-left: var(--s3);
+    visibility: visible;
   }
   .openFile {
     width: 44px;

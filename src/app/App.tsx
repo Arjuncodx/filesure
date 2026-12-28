@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import type { Analysis } from '../data/analyze'
+import { Compare } from '../features/compare/Compare'
+import { Filings } from '../features/filings/Filings'
 import { Overview } from '../features/overview/Overview'
 import { Problems } from '../features/problems/Problems'
 import { YearStory } from '../features/story/YearStory'
@@ -42,6 +44,8 @@ export function App() {
         <Route path="/" element={<WithCompany>{(analysis, ownFile) => <Overview key={analysis.company.name} analysis={analysis} ownFile={ownFile} />}</WithCompany>} />
         <Route path="/story" element={<WithCompany>{(analysis) => <YearStory analysis={analysis} />}</WithCompany>} />
         <Route path="/problems" element={<WithCompany>{(analysis) => <Problems analysis={analysis} />}</WithCompany>} />
+        <Route path="/compare" element={<WithCompany>{(analysis) => <Compare analysis={analysis} />}</WithCompany>} />
+        <Route path="/filings" element={<WithCompany>{(analysis) => <Filings key={analysis.company.name} analysis={analysis} />}</WithCompany>} />
         <Route
           path="*"
           element={
