@@ -14,7 +14,7 @@ export function StatusMessage({ title, detail, fileName, busy = false, children 
   return (
     <section className={styles.message} role={busy ? 'status' : 'alert'} aria-busy={busy}>
       {fileName && <p className={styles.file}>{fileName}</p>}
-      <h2>{title}</h2>
+      <h1>{title}</h1>
       {detail && <p>{detail}</p>}
       {children}
     </section>

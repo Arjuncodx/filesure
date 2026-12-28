@@ -1,20 +1,33 @@
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import type { Analysis } from '../data/analyze'
-import { Compare } from '../features/compare/Compare'
-import { Filings } from '../features/filings/Filings'
 import { Overview } from '../features/overview/Overview'
-import { Problems } from '../features/problems/Problems'
-import { YearStory } from '../features/story/YearStory'
 import { StatusMessage } from '../shared/ui/StatusMessage'
 import { Shell } from './Shell'
 import { useCompany } from './store'
 import { useScrollToTarget } from './useScrollToTarget'
 
+// The Overview comes with the first load. The other pages are fetched once it is quiet, or on first visit.
+const pages = {
+  story: () => import('../features/story/YearStory'),
+  problems: () => import('../features/problems/Problems'),
+  compare: () => import('../features/compare/Compare'),
+  filings: () => import('../features/filings/Filings'),
+}
+const YearStory = lazy(() => pages.story().then((page) => ({ default: page.YearStory })))
+const Problems = lazy(() => pages.problems().then((page) => ({ default: page.Problems })))
+const Compare = lazy(() => pages.compare().then((page) => ({ default: page.Compare })))
+const Filings = lazy(() => pages.filings().then((page) => ({ default: page.Filings })))
+
+/** Scrolls once the page is really on screen, which can be after its code arrives. */
+function Arrived({ children }: { children: ReactNode }) {
+  useScrollToTarget(true)
+  return children
+}
+
 /** Loading and error states are the same for every page. */
 function WithCompany({ children }: { children: (analysis: Analysis, ownFile: boolean) => ReactNode }) {
   const { view, fileName, loadSample } = useCompany()
-  useScrollToTarget(view.status === 'ready')
 
   if (view.status === 'loading') return <StatusMessage title="Reading the filings…" busy />
   if (view.status === 'error') {
@@ -26,7 +39,11 @@ function WithCompany({ children }: { children: (analysis: Analysis, ownFile: boo
       </StatusMessage>
     )
   }
-  return children(view.analysis, fileName !== null)
+  return (
+    <Suspense fallback={<StatusMessage title="Opening the page…" busy />}>
+      <Arrived>{children(view.analysis, fileName !== null)}</Arrived>
+    </Suspense>
+  )
 }
 
 export function App() {
@@ -34,6 +51,10 @@ export function App() {
   const name = useCompany((state) => (state.view.status === 'ready' ? state.view.analysis.company.name : null))
 
   useEffect(() => void loadSample(), [loadSample])
+  useEffect(() => {
+    const timer = setTimeout(() => Object.values(pages).forEach((load) => void load().catch(() => undefined)), 2500)
+    return () => clearTimeout(timer)
+  }, [])
   useEffect(() => {
     document.title = name ? `${name}: company story` : 'Company story'
   }, [name])

@@ -5,9 +5,6 @@
   max-width: 34rem;
   padding: var(--s8) 0;
 }
-.message h2 {
-  font: var(--regular) var(--t-section) / 1.25 var(--head);
-}
 .message p {
   color: var(--ink-soft);
 }

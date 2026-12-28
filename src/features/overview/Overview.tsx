@@ -173,7 +173,7 @@ const Page = memo(function Page({ analysis, ownFile, chapters, onOpen }: PagePro
       <Insights analysis={analysis} ownFile={ownFile} />
       <Pinned analysis={analysis} />
 
-      <section className="section" aria-labelledby="years">
+      <section className={`section ${styles.later}`} aria-labelledby="years">
         <h2 id="years">What happened each year</h2>
         <ol className={styles.years} style={{ '--rows': Math.ceil(Math.min(chapters.length, YEARS_SHOWN) / 3) } as CSSProperties}>
           {chapters.slice(-YEARS_SHOWN).map((chapter) => (
@@ -195,7 +195,7 @@ const Page = memo(function Page({ analysis, ownFile, chapters, onOpen }: PagePro
       </section>
 
       {serious.length > 0 && (
-        <section className="section" aria-labelledby="found">
+        <section className={`section ${styles.later}`} aria-labelledby="found">
           <h2 id="found">What looked wrong, and what we did about it</h2>
           <ul className={styles.found}>
             {serious.slice(0, PROBLEMS_SHOWN).map((finding) => (

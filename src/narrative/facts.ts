@@ -78,7 +78,16 @@ function directorsFact({ company }: Analysis): Fact[] {
   return [{ id: 'directors', label: 'Directors', figure: null, text, href: `/story#year-${last}` }]
 }
 
+const built = new WeakMap<Analysis, Fact[]>()
+
+/** Built once per company, because several parts of the page use them. */
 export function buildFacts(analysis: Analysis): Fact[] {
+  const facts = built.get(analysis) ?? listFacts(analysis)
+  built.set(analysis, facts)
+  return facts
+}
+
+function listFacts(analysis: Analysis): Fact[] {
   const { years } = analysis.company
   const first = analysis.latestYear === null ? -Infinity : analysis.latestYear - FACT_YEARS
   const findings = buildFindings(analysis)

@@ -4,7 +4,7 @@
   gap: var(--s6);
   padding: var(--s6);
   border-radius: 22px;
-  background: linear-gradient(120deg, #5a3fd0, var(--violet) 45%, #7259e2);
+  background: var(--violet);
   color: #fff;
 }
 .lead {
@@ -82,7 +82,7 @@
   background: var(--violet-deep);
 }
 .switch button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 7px;
@@ -321,4 +321,13 @@
   .found p {
     grid-column: 2;
   }
+}
+
+/* Sections below the first screen are laid out only when the visitor nears them. */
+.later {
+  contain-intrinsic-size: auto 34rem;
+  content-visibility: auto;
+  /* Room for shadows and focus rings, which would otherwise be cut off. */
+  margin-inline: -12px;
+  padding: 4px 12px 24px;
 }

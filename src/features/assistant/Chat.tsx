@@ -75,22 +75,19 @@ function ReplyCard({ reply, analysis, facts, onFollow }: { reply: Reply; analysi
   )
 }
 
-export function Chat({ analysis, ownFile }: { analysis: Analysis; ownFile: boolean }) {
+/** Loaded the first time it is opened. */
+export default function Chat({ analysis, ownFile }: { analysis: Analysis; ownFile: boolean }) {
   const { open, replies, setOpen, ask, stop } = useAssistant()
   const [text, setText] = useState('')
   const facts = useMemo(() => buildFacts(analysis), [analysis])
   const suggestions = useMemo(() => suggestionsFor(analysis), [analysis])
   const field = useRef<HTMLTextAreaElement>(null)
-  const orb = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const last = replies.at(-1)
   const busy = last?.status === 'thinking' || last?.status === 'checking'
 
-  const wasOpen = useRef(false)
   useEffect(() => {
     if (open) field.current?.focus({ preventScroll: true })
-    else if (wasOpen.current) orb.current?.focus({ preventScroll: true })
-    wasOpen.current = open
   }, [open])
   useEffect(() => {
     const item = list.current?.querySelector<HTMLElement>('li:last-child')
@@ -105,11 +102,6 @@ export function Chat({ analysis, ownFile }: { analysis: Analysis; ownFile: boole
   }
 
   return (
-    <>
-      <button ref={orb} type="button" className={styles.orb} aria-expanded={open} aria-controls="chat" onClick={() => setOpen(!open)}>
-        <Sparkles size={22} aria-hidden />
-        <span>Ask about this company</span>
-      </button>
       <section
         id="chat"
         className={styles.panel}
@@ -190,6 +182,5 @@ export function Chat({ analysis, ownFile }: { analysis: Analysis; ownFile: boole
           {ownFile ? 'Your question and the figures and names in your file are sent to Google’s Gemini, which may use them to improve its products.' : 'Questions go to Google’s Gemini, which may use them to improve its products. Don’t share private details.'}
         </p>
       </section>
-    </>
   )
 }

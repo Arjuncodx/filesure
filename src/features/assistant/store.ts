@@ -18,6 +18,8 @@ export interface Reply {
 
 interface Assistant {
   open: boolean
+  /** True once the chat has been opened, so its code is only loaded when needed. */
+  used: boolean
   replies: Reply[]
   pins: Reply[]
   company: string
@@ -56,10 +58,11 @@ export const useAssistant = create<Assistant>((set, get) => {
   const update = (id: string, change: Partial<Reply>) => set(({ replies }) => ({ replies: replies.map((reply) => (reply.id === id ? { ...reply, ...change } : reply)) }))
   return {
     open: false,
+    used: false,
     replies: [],
     pins: [],
     company: '',
-    setOpen: (open) => set({ open }),
+    setOpen: (open) => set(open ? { open, used: true } : { open }),
     startCompany: (company) => {
       if (company === get().company) return
       running?.abort()
@@ -77,7 +80,7 @@ export const useAssistant = create<Assistant>((set, get) => {
           { role: 'assistant' as const, text: (reply.answer?.text ?? '').slice(0, LIMITS.historyText) },
         ])
       const id = `${Date.now()}-${get().replies.length}`
-      set({ open: true, replies: [...get().replies, { id, question: text, status: 'thinking', answer: null, fallback: null }] })
+      set({ open: true, used: true, replies: [...get().replies, { id, question: text, status: 'thinking', answer: null, fallback: null }] })
       running = new AbortController()
       const facts = buildFacts(analysis)
       void askServer(

@@ -137,7 +137,7 @@ describe('asking questions', () => {
     await screen.findByText(/Sales grew 76%/)
     await userEvent.click(screen.getByRole('button', { name: 'Ask about this company' }))
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{"type":"error","reason":"no-key"}\n', { status: 503, headers: { 'Content-Type': 'application/x-ndjson' } }))))
-    await userEvent.type(screen.getByRole('textbox', { name: 'Your question' }), 'Compare 2022-23 and 2024-25{Enter}')
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Your question' }), 'Compare 2022-23 and 2024-25{Enter}')
     const chat = screen.getByRole('dialog', { name: 'Ask about this company' })
     expect(await within(chat).findByText(/AI is not set up here/)).toBeInTheDocument()
     expect(within(chat).getByText(/76% more sales and 89% more profit/)).toBeInTheDocument()

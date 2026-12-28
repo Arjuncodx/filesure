@@ -1,7 +1,7 @@
 import { CalendarRange, Files, FolderOpen, House, Scale, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { Chat } from '../features/assistant/Chat'
+import { ChatButton } from '../features/assistant/ChatButton'
 import { useAssistant } from '../features/assistant/store'
 import { Logo } from '../shared/brand/Logo'
 import styles from './Shell.module.css'
@@ -103,7 +103,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {children}
         </div>
       </main>
-      {view.status === 'ready' && <Chat analysis={view.analysis} ownFile={fileName !== null} />}
+      {view.status === 'ready' && <ChatButton analysis={view.analysis} ownFile={fileName !== null} />}
     </div>
   )
 }

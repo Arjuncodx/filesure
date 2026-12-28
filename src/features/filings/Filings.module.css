@@ -42,7 +42,7 @@
   background: var(--violet-pale);
 }
 .switch button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 var(--s4);
   border: 0;
   border-radius: 9px;
