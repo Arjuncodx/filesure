@@ -4,7 +4,7 @@ One JSON file of a company's government filings goes in. A story a shop owner ca
 
 The sample company, Tarangini Packaging Private Limited, is made up. You can open your own file with **Open a file**. It is read in your browser. If you ask the AI about it, the figures worked out from it, with names and dates, go to Google Gemini. The app says so first.
 
-![Overview](docs/screenshots/overview-1440.jpg)
+![Overview](docs/screenshots/1-overview-1440.png)
 
 ## Run it
 
