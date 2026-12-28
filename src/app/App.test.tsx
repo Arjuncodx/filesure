@@ -76,6 +76,29 @@ describe('Overview', () => {
   })
 })
 
+describe('Year by year', () => {
+  it('tells one chapter per year, with a link to each', async () => {
+    open('/story')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sales went from ₹18.4 lakh to ₹11.25 crore' })).toBeInTheDocument()
+    expect(within(screen.getByRole('navigation', { name: 'Years' })).getAllByRole('link')).toHaveLength(9)
+    const missing = screen.getByRole('region', { name: 'The missing year' })
+    expect(within(missing).getByText('Not reported')).toBeInTheDocument()
+    expect(within(missing).queryByText(/₹0/)).toBeNull()
+    expect(within(screen.getByRole('region', { name: 'Profit turns to loss' })).getByText(/This date looks wrong/)).toBeInTheDocument()
+  })
+})
+
+describe('Problems found', () => {
+  it('lets a visitor see the doubtful year as if it meant crores, without changing the filed figure', async () => {
+    open('/problems')
+    expect(await screen.findByRole('heading', { level: 1, name: '5 things in the filings need a second look' })).toBeInTheDocument()
+    expect(screen.getByText('₹8.91 lakh', { selector: 'strong' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('switch', { name: /as if they meant crores/ }))
+    expect(screen.getByText('₹8.91 cr', { selector: 'strong' })).toBeInTheDocument()
+    expect(screen.getByText(/only a “what if”/)).toBeInTheDocument()
+  })
+})
+
 describe('other files', () => {
   it.each([
     ['', 'This file is empty'],
@@ -97,7 +120,7 @@ describe('other files', () => {
     expect(await screen.findByText(/The latest 12 of 40 years/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Year by year' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Show 25 earlier years' }))
-    expect(screen.getByText('FY1980-81', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByText('1980-81', { selector: 'p' })).toBeInTheDocument()
   })
 
   it('shows filings that have no accounts', async () => {
@@ -106,7 +129,7 @@ describe('other files', () => {
     chooseFile(JSON.stringify(fileWith([{ id: '1', form: 'Director joined', name: 'A Rao', filed: '2020-05-01' }])))
     expect(await screen.findByText(/no yearly accounts/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Year by year' }))
-    expect(screen.getByText(/A Rao joined the board/)).toBeInTheDocument()
+    expect(screen.getByText(/A Rao became a director/)).toBeInTheDocument()
   })
 })
 
