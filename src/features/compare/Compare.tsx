@@ -1,26 +1,26 @@
 import { ArrowLeftRight } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import type { Analysis } from '../../data/analyze'
-import { formatMoney } from '../../data/format'
+import { formatShort } from '../../data/format'
 import type { YearRecord } from '../../data/types'
 import { compareYears, type CompareRow } from '../../narrative/compare'
 import { keptFrom100, plainOverview, shortYear } from '../../narrative/plain'
 import { Prose } from '../../shared/ui/Prose'
-import { Crystal, type Cut } from '../../shared/viz/Crystal'
+import { Bar, type Tone } from '../../shared/viz/Bar'
 import { ExplainButton } from '../assistant/ExplainButton'
 import styles from './Compare.module.css'
 
-const cutOf = (name: CompareRow['name'], inr: number, doubt: boolean): Cut =>
-  doubt ? 'warn' : name === 'Profit' ? (inr < 0 ? 'loss' : 'solid') : 'sales'
+const toneOf = (name: CompareRow['name'], inr: number, doubt: boolean): Tone =>
+  doubt ? 'warn' : name === 'Profit' ? (inr < 0 ? 'loss' : 'profit') : name === 'Costs' ? 'costs' : 'sales'
 
 function Side({ row, inr, tallest, doubt, left = false }: { row: CompareRow; inr: number | null; tallest: number; doubt: boolean; left?: boolean }) {
   return (
     <div className={styles.side} data-left={left}>
       <strong data-loss={row.name === 'Profit' && (inr ?? 0) < 0}>
-        {inr === null ? 'Not reported' : row.name === 'Profit' && inr < 0 ? `${formatMoney(Math.abs(inr))} lost` : formatMoney(inr)}
+        {inr === null ? 'Not reported' : row.name === 'Profit' && inr < 0 ? `${formatShort(Math.abs(inr))} lost` : formatShort(inr)}
       </strong>
       <span className={styles.track} data-missing={inr === null}>
-        {inr !== null && <Crystal lying cut={cutOf(row.name, inr, doubt)} share={Math.abs(inr) / tallest} />}
+        {inr !== null && <Bar lying tone={toneOf(row.name, inr, doubt)} share={Math.abs(inr) / tallest} />}
       </span>
     </div>
   )
@@ -31,7 +31,7 @@ function Hundred({ year, margin }: { year: string; margin: number | null }) {
     <div className={`card ${styles.kept}`} data-loss={(margin ?? 0) < 0}>
       <p>{year}</p>
       <strong className="number">{margin === null ? '–' : keptFrom100(Math.abs(margin))}</strong>
-      <p>{margin === null ? 'Not reported' : `${margin < 0 ? 'lost for' : 'kept from'} every ₹100 of sales`}</p>
+      <p>{margin === null ? 'Not reported' : `${margin < 0 ? 'lost for' : 'kept from'} every ₹100 of revenue`}</p>
     </div>
   )
 }
@@ -108,7 +108,7 @@ export function Compare({ analysis }: { analysis: Analysis }) {
               </div>
             ))}
             <p className={styles.note}>
-              Costs are sales minus profit. {comparison.first.startedOn ? `${shortYear(comparison.first.label)} was not a full year.` : ''}
+              Costs are revenue minus profit. {comparison.first.startedOn ? `${shortYear(comparison.first.label)} was not a full year.` : ''}
             </p>
           </section>
           <div className={styles.pair}>

@@ -1,18 +1,15 @@
-import { FolderOpen } from 'lucide-react'
-import { useRef } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useCompany } from './store'
 
-export function OpenFile({ className }: { className: string | undefined }) {
-  const input = useRef<HTMLInputElement>(null)
+/** Lets any button open a filings file. The file is read in this browser and is not uploaded. */
+export function FilePicker({ children, onChosen }: { children: (choose: () => void) => ReactNode; onChosen?: () => void }) {
+  const id = useId()
   const openFile = useCompany((state) => state.openFile)
   return (
     <>
-      <button type="button" className={className} title="JSON files only. The file stays in this browser." onClick={() => input.current?.click()}>
-        <FolderOpen size={18} aria-hidden />
-        <span>Open a file</span>
-      </button>
+      {children(() => document.getElementById(id)?.click())}
       <input
-        ref={input}
+        id={id}
         type="file"
         accept=".json,application/json"
         aria-label="Filings file (JSON)"
@@ -21,6 +18,7 @@ export function OpenFile({ className }: { className: string | undefined }) {
           const file = event.target.files?.[0]
           event.target.value = ''
           if (!file) return
+          onChosen?.()
           window.scrollTo(0, 0)
           void openFile(file)
         }}

@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { formatDate, formatMoney } from '../../data/format'
+import { formatDate, formatShort } from '../../data/format'
 import type { Chapter } from '../../narrative/chapters'
 import { keptFrom100 } from '../../narrative/plain'
 import { BigMoney } from '../../shared/ui/BigMoney'
@@ -25,7 +25,7 @@ function Bar({ name, inr, tallest, tone }: { name: string; inr: number | null; t
         <span className={styles.track}>
           <span data-tone={tone} style={{ '--share': Math.abs(inr ?? 0) / tallest } as CSSProperties} />
         </span>
-        <strong>{inr === null ? 'Not reported' : formatMoney(Math.abs(inr))}</strong>
+        <strong>{inr === null ? 'Not reported' : formatShort(Math.abs(inr))}</strong>
       </dd>
     </div>
   )
@@ -112,7 +112,7 @@ export function YearDialog({ chapters, year, from, onChange, onClose }: Props) {
         </div>
         {record?.status === 'reported' && (
           <dl className={styles.bars}>
-            <Bar name="Sales" inr={record.revenue?.inr ?? null} tallest={tallest} tone={record.unitSuspicion ? 'doubt' : 'sales'} />
+            <Bar name="Revenue" inr={record.revenue?.inr ?? null} tallest={tallest} tone={record.unitSuspicion ? 'doubt' : 'sales'} />
             <Bar
               name={(profit ?? 0) < 0 ? 'Loss' : 'Profit'}
               inr={profit}
@@ -121,7 +121,7 @@ export function YearDialog({ chapters, year, from, onChange, onClose }: Props) {
             />
             {chapter.margin !== null && (
               <div className={styles.margin}>
-                <dt>{chapter.margin < 0 ? 'Lost for every ₹100 of sales' : 'Kept from every ₹100 of sales'}</dt>
+                <dt>{chapter.margin < 0 ? 'Lost for every ₹100 of revenue' : 'Kept from every ₹100 of revenue'}</dt>
                 <dd>{keptFrom100(Math.abs(chapter.margin))}</dd>
               </div>
             )}

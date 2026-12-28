@@ -18,23 +18,23 @@ describe('figures in a text', () => {
 
 describe('checking an answer', () => {
   it('accepts figures from the facts it lists', () => {
-    expect(answer('Sales in 2024-25 were ₹11.25 crore.').ok).toBe(true)
+    expect(answer('Revenue in 2024-25 was ₹11.25 crore.').ok).toBe(true)
   })
   it.each([
-    ['an invented figure', 'Sales were ₹12 crore.'],
-    ['the right number with the wrong unit', 'Sales were ₹11.25 lakh.'],
-    ['a figure without its unit', 'Sales were ₹11.25.'],
-    ['a rounded figure', 'Sales were about ₹11 crore.'],
+    ['an invented figure', 'Revenue was ₹12 crore.'],
+    ['the right number with the wrong unit', 'Revenue was ₹11.25 lakh.'],
+    ['a figure without its unit', 'Revenue was ₹11.25.'],
+    ['a rounded figure', 'Revenue was about ₹11 crore.'],
     ['a real figure from a fact it did not list', 'Profit was ₹1.02 crore.'],
     ['an empty answer', ' '],
   ])('rejects %s', (_, text) => expect(answer(text).ok).toBe(false))
-  it('rejects a fact id that was not supplied', () => expect(answer('Sales rose.', ['made-up']).ok).toBe(false))
+  it('rejects a fact id that was not supplied', () => expect(answer('Revenue rose.', ['made-up']).ok).toBe(false))
   it('ignores years and views it does not know', () => {
-    const result = answer('Sales in 2024-25 were ₹11.25 crore.', ['sales-2024-25'], { view: 'script', years: ['2024-25', '1999-00'] })
+    const result = answer('Revenue in 2024-25 was ₹11.25 crore.', ['sales-2024-25'], { view: 'script', years: ['2024-25', '1999-00'] })
     expect(result.ok && result.value).toMatchObject({ view: 'none', years: ['2024-25'] })
   })
   it('needs three insights, each with a source', () => {
-    const good = { title: 'Sales grew', text: 'Sales in 2024-25 were ₹11.25 crore.', fact_ids: ['sales-2024-25'] }
+    const good = { title: 'Revenue grew', text: 'Revenue in 2024-25 was ₹11.25 crore.', fact_ids: ['sales-2024-25'] }
     expect(checkInsights({ insights: [good, good, good] }, facts).ok).toBe(true)
     expect(checkInsights({ insights: [good, good] }, facts).ok).toBe(false)
     expect(checkInsights({ insights: [good, good, { ...good, fact_ids: [] }] }, facts).ok).toBe(false)
@@ -69,10 +69,10 @@ describe('the facts', () => {
 
 describe('answers without AI', () => {
   it.each([
-    ['How are sales growing?', /grew 76%/],
+    ['How is revenue growing?', /grew 76%/],
     ['Which years made a loss?', /₹3.1 lakh.*₹22.6 lakh/],
     ['What about 2020-21?', /not reported/],
-    ['Compare 2022-23 and 2024-25', /76% more sales and 89% more profit/],
+    ['Compare 2022-23 and 2024-25', /76% more revenue and 89% more profit/],
     ['Compare 2023-24 and 2024-25', /wrong unit/],
     ['Is the loan closed?', /loan from Sample Bank/],
     ['What is wrong with the data?', /2020-21 accounts are missing/],

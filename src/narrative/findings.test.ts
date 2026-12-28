@@ -18,9 +18,9 @@ describe('findings from the sample filings', () => {
   it('shows the revised figures before and after', () => {
     expect(drawn('revised')).toMatchObject({ rows: [{ before: 40290000, after: 41290000 }, { before: 3150000, after: 2980000 }] })
   })
-  it('uses everyday words and keeps every issue', () => {
+  it('uses one word for revenue and keeps every issue', () => {
     const text = findings.flatMap((finding) => [finding.title, finding.meaning, finding.done, finding.action, finding.possible ?? '']).join(' ')
-    expect(text).not.toMatch(/revenue/i)
+    expect(text).not.toMatch(/\bsales\b|turnover/i)
     expect(findings).toHaveLength(analysisOf(realJson).issues.length)
   })
 })

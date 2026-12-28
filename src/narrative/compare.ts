@@ -5,7 +5,7 @@ import type { Change, YearRecord } from '../data/types'
 import { shortYear } from './plain'
 
 export interface CompareRow {
-  name: 'Sales' | 'Costs' | 'Profit'
+  name: 'Revenue' | 'Costs' | 'Profit'
   first: number | null
   second: number | null
   /** From the earlier year to the later one, or why it cannot be said. */
@@ -39,12 +39,12 @@ function verdictOf(first: YearRecord, second: YearRecord, sales: Change, profit:
   const doubt = [first, second].find((record) => record.unitSuspicion)
   if (doubt) return `Don’t compare these yet: the ${shortYear(doubt.label)} figures look filed in the wrong unit.`
   if (profit.kind === 'described') {
-    const salesPart = half(sales, 'sales')
+    const salesPart = half(sales, 'revenue')
     const added = salesPart ? `, with ${salesPart}` : ''
     if (profit.text.startsWith('Moved')) return `From ${a} to ${b}, the company went ${profit.text.replace('Moved ', '')}${added}.`
     return `${profit.text} from ${a} to ${b}${added}.`
   }
-  const parts = [half(sales, 'sales'), half(profit, 'profit')].filter((part) => part !== null)
+  const parts = [half(sales, 'revenue'), half(profit, 'profit')].filter((part) => part !== null)
   if (parts.length === 0) return `There is not enough in the filings to compare ${a} and ${b}.`
   const mixed = sales.kind === 'percent' && profit.kind === 'percent' && sales.ratio * profit.ratio < 0
   return `${b} had ${parts.join(mixed ? ' but ' : ' and ')} than ${a}.`
@@ -61,7 +61,7 @@ export function compareYears({ company }: Analysis, one: string, other: string):
     const raw = compareAmounts(b, a)
     return { name, first: a, second: b, raw, change: caution ? 'Can’t compare' : changeText(raw) }
   }
-  const sales = row('Sales', (record) => record.revenue?.inr ?? null)
+  const sales = row('Revenue', (record) => record.revenue?.inr ?? null)
   const profit = row('Profit', (record) => record.profit?.inr ?? null)
   const rows = [sales, row('Costs', impliedCosts), profit].map(({ name, first: a, second: b, change }) => ({ name, first: a, second: b, change }))
   return { first, second, verdict: verdictOf(first, second, sales.raw, profit.raw), caution, rows, margins: [marginOf(first), marginOf(second)] }

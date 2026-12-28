@@ -1,86 +1,82 @@
-import { Building2, CalendarRange, Files, House, Scale, ShieldAlert } from 'lucide-react'
-import { useMemo, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router'
-import type { Analysis } from '../data/analyze'
+import { X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
+import { formatDate } from '../data/format'
 import { ChatButton } from '../features/assistant/ChatButton'
 import { useAssistant } from '../features/assistant/store'
 import { buildFindings } from '../narrative/findings'
 import { LogoMark } from '../shared/brand/Logo'
 import styles from './Frame.module.css'
-import { OpenFile } from './OpenFile'
+import { Header } from './Header'
+import { PAGES } from './pages'
 import { useCompany } from './store'
 
-const PAGES = [
-  { to: '/', label: 'Overview', short: 'Overview', Icon: House },
-  { to: '/story', label: 'Year by year', short: 'Years', Icon: CalendarRange },
-  { to: '/problems', label: 'Problems found', short: 'Problems', Icon: ShieldAlert },
-  { to: '/compare', label: 'Compare years', short: 'Compare', Icon: Scale },
-  { to: '/filings', label: 'Filings', short: 'Filings', Icon: Files },
-]
-
-const seriousCount = (analysis: Analysis) => buildFindings(analysis).filter((finding) => finding.serious).length
-
-/** The new page frame: links on the left, company on top, and the chat docked on the right. */
+/** The page frame: links on the left, the company on top, and the analyst docked on the right edge. */
 export function Frame({ children }: { children: ReactNode }) {
-  const { view, fileName, loadSample } = useCompany()
-  const chatOpen = useAssistant((state) => state.open)
+  const { view, fileName } = useCompany()
+  const { pathname } = useLocation()
+  const [menu, setMenu] = useState(false)
+  const opener = useRef<HTMLButtonElement>(null)
+  const side = useRef<HTMLDivElement>(null)
   const analysis = view.status === 'ready' ? view.analysis : null
-  const company = analysis?.company
-  const problems = useMemo(() => (analysis ? seriousCount(analysis) : 0), [analysis])
+  const problems = useMemo(() => (analysis ? buildFindings(analysis).filter((finding) => finding.serious).length : 0), [analysis])
+  const newest = useMemo(() => analysis?.company.filings.flatMap((filing) => filing.filed.iso ?? []).sort().at(-1), [analysis])
+
+  const startCompany = useAssistant((state) => state.startCompany)
+  const chatName = analysis && `${analysis.company.name ?? ''}:${fileName ?? 'sample'}`
+  useEffect(() => {
+    if (chatName !== null) startCompany(chatName)
+  }, [chatName, startCompany])
+  useEffect(() => {
+    if (menu) side.current?.querySelector('button')?.focus()
+  }, [menu])
+  const close = () => {
+    setMenu(false)
+    opener.current?.focus()
+  }
 
   return (
-    <div className={styles.frame} data-look="calm" data-chat={chatOpen}>
+    <div className={styles.frame} data-menu={menu}>
       <a className={styles.skip} href="#main">
         Skip to content
       </a>
-      <div className={styles.side}>
-        <Link to="/" className={styles.home} aria-label="FileSure, go to the overview">
-          <LogoMark size={28} />
-          FileSure
-        </Link>
-        <nav className={styles.nav} aria-label="Main">
-          {PAGES.map(({ to, label, short, Icon }) => (
-            <NavLink key={to} to={to} end={to === '/'} aria-label={label}>
-              <Icon size={20} strokeWidth={1.8} aria-hidden />
-              <span className={styles.long}>{label}</span>
-              <span className={styles.short}>{short}</span>
-              {to === '/problems' && problems > 0 && <b aria-hidden>{problems}</b>}
+      <div ref={side} className={styles.side} onKeyDown={(event) => event.key === 'Escape' && menu && close()}>
+        <div className={styles.brand}>
+          <Link to="/" aria-label="FileSure, go to the overview" onClick={() => setMenu(false)}>
+            <LogoMark size={32} />
+            <span>
+              FileSure
+              <small>Financial intelligence</small>
+            </span>
+          </Link>
+          <button type="button" aria-label="Close the menu" onClick={close}>
+            <X size={20} aria-hidden />
+          </button>
+        </div>
+        <nav aria-label="Main">
+          {PAGES.map(({ to, label, Icon }) => (
+            <NavLink key={to} to={to} end={to === '/'} aria-label={label} onClick={() => setMenu(false)}>
+              <Icon size={18} strokeWidth={1.7} aria-hidden />
+              {label}
+              {to === '/quality' && problems > 0 && <b aria-hidden>{problems}</b>}
+              <i aria-hidden />
             </NavLink>
           ))}
         </nav>
+        {newest && (
+          <p className={styles.foot}>
+            <i aria-hidden />
+            Latest filing · {formatDate(newest)}
+          </p>
+        )}
       </div>
+      <button type="button" className={styles.shade} aria-hidden tabIndex={-1} onClick={close} />
       <div className={styles.body}>
-        <header className={styles.top}>
-          <Link to="/" className={styles.mark} aria-hidden tabIndex={-1}>
-            <LogoMark size={28} />
-          </Link>
-          {company && (
-            <p className={styles.company}>
-              <Building2 size={18} strokeWidth={1.8} aria-hidden />
-              <span title={company.name ?? undefined}>{company.name ?? 'Company name not reported'}</span>
-            </p>
-          )}
-          {company?.note && fileName === null && (
-            <small className={styles.sample} title={company.note}>
-              Made-up sample
-            </small>
-          )}
-          <span className={styles.push} />
-          <OpenFile className={styles.open} />
-          {analysis && <ChatButton analysis={analysis} ownFile={fileName !== null} className={styles.ask} insights />}
-        </header>
+        <Header analysis={analysis} menuRef={opener} onMenu={() => setMenu(true)} ask={analysis && <ChatButton analysis={analysis} ownFile={fileName !== null} />} />
         <main id="main" tabIndex={-1} className={styles.main}>
-          {analysis && fileName !== null && (
-            <p className={styles.fileBar}>
-              <span>
-                Showing <strong>{fileName}</strong>
-              </span>
-              <button type="button" className="button" onClick={() => void loadSample()}>
-                Back to the sample company
-              </button>
-            </p>
-          )}
-          {children}
+          <div key={pathname} className={styles.page}>
+            {children}
+          </div>
         </main>
       </div>
     </div>

@@ -1,13 +1,12 @@
-import { formatMoney } from '../../data/format'
+import { formatShort } from '../../data/format'
 
-/** An amount with large digits and a smaller ₹ and unit. */
+/** An amount with large digits and a smaller unit. */
 export function BigMoney({ inr, className = '' }: { inr: number; className?: string }) {
-  const text = formatMoney(inr)
+  const text = formatShort(inr)
   const [, sign = '', digits = text, unit = ''] = /^(−?)₹([\d,.]+)\s?(.*)$/.exec(text) ?? []
   return (
     <span className={`number ${className}`}>
-      <small>{sign}₹</small>
-      {digits}
+      {sign}₹{digits}
       {unit && <small> {unit}</small>}
     </span>
   )

@@ -15,6 +15,7 @@ body {
   background: var(--ground);
   color: var(--ink);
   font: var(--regular) var(--t-body) / 1.5 var(--sans);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 h1,
 h2,
@@ -32,8 +33,8 @@ ol {
   list-style: none;
 }
 h1 {
-  font: var(--heavy) var(--t-page) / 1.05 var(--head);
-  letter-spacing: -0.03em;
+  font: var(--heavy) var(--t-page) / 1.25 var(--head);
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 h2 {
@@ -57,7 +58,7 @@ b {
   font-weight: var(--bold);
 }
 a {
-  color: var(--violet);
+  color: var(--accent-dark);
   text-underline-offset: 0.2em;
 }
 button,
@@ -73,7 +74,7 @@ summary {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid var(--violet);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 .sr-only {
@@ -89,29 +90,30 @@ summary {
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  min-height: 46px;
-  padding: var(--s2) 1.125rem;
-  border: 1.5px solid var(--violet-mid);
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-size: var(--t-small);
   font-weight: var(--bold);
   text-decoration: none;
 }
 .button:hover {
-  background: var(--violet-pale);
+  border-color: var(--accent-line);
+  background: var(--accent-tint);
 }
 .button:active {
   transform: scale(0.98);
 }
 .button[data-strong] {
-  border-color: var(--violet);
-  background: var(--violet);
+  border-color: var(--accent-press);
+  background: var(--accent-press);
   color: #fff;
 }
 .button[data-strong]:hover {
-  background: var(--violet-deep);
+  background: var(--accent-dark);
 }
 .card {
   min-width: 0;
@@ -121,21 +123,21 @@ summary {
   box-shadow: var(--shadow-card);
 }
 .title {
-  max-width: 24em;
-  padding: 1.75rem 0 1.375rem;
+  max-width: 40em;
+  padding: 0 0 1rem;
 }
 .section {
-  margin-top: var(--s8);
+  margin-top: var(--s6);
 }
 .section > h2 {
-  margin-bottom: var(--s5);
+  margin-bottom: var(--s4);
 }
 .number {
   display: block;
   font-family: var(--head);
   font-weight: var(--heavy);
-  letter-spacing: -0.045em;
-  line-height: 1.02;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   white-space: nowrap;
 }
 .number small {
@@ -145,9 +147,9 @@ summary {
 .tag {
   display: inline-block;
   padding: 2px 9px;
-  border-radius: 6px;
-  background: var(--violet-pale);
-  color: var(--violet-deep);
+  border-radius: 20px;
+  background: var(--accent-tint);
+  color: var(--accent-dark);
   font-size: var(--t-label);
   font-weight: var(--bold);
 }
@@ -171,7 +173,7 @@ summary {
 .details > summary {
   width: fit-content;
   padding: 10px 0;
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-weight: var(--bold);
 }
 .details > :not(summary) + * {
@@ -179,7 +181,7 @@ summary {
 }
 @media (max-width: 719px) {
   .section {
-    margin-top: var(--s7);
+    margin-top: var(--s5);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -189,7 +191,8 @@ summary {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    /* Not a tiny duration: that would keep a menu hidden at the moment it should take the focus. */
+    transition: none !important;
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
   }
@@ -197,6 +200,18 @@ summary {
 .lead {
   max-width: 48rem;
   text-wrap: pretty;
-  margin: -0.75rem 0 var(--s6);
+  margin: -0.625rem 0 var(--s5);
   color: var(--ink-soft);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: max(12px, 0.92em);
+  letter-spacing: -0.01em;
+}
+/* Phones: fingers need more room than a mouse. */
+@media (max-width: 999px) {
+  .button {
+    min-height: 44px;
+  }
 }

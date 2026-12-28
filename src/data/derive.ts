@@ -39,7 +39,8 @@ const periodWarnings = (records: (YearRecord | undefined)[]): string[] =>
       : [],
   )
 
-function compareRecords(current: YearRecord, previous: YearRecord | undefined, metric: Metric): Comparison {
+/** Compares any two years by the same rules. Withheld when either unit is in doubt. */
+export function compareRecords(current: YearRecord, previous: YearRecord | undefined, metric: Metric): Comparison {
   const doubtful = [current, previous].find((record) => record?.unitSuspicion)
   const change = compareAmounts(valueOf(current, metric), valueOf(previous, metric))
   return {
@@ -100,4 +101,40 @@ export function impliedCosts(record: YearRecord | undefined): number | null {
   const revenue = valueOf(record, 'revenue')
   const profit = valueOf(record, 'profit')
   return revenue === null || profit === null ? null : revenue - profit
+}
+
+/** True when a year's figures are present, in a believable unit and safe to compare. */
+export const isReliable = (record: YearRecord): boolean => record.revenue !== null && record.unitSuspicion === null
+
+export interface GrowthRate {
+  /** Average growth a year, compounded. 0.42 means 42%. */
+  rate: number
+  from: YearRecord
+  to: YearRecord
+}
+
+/** Compound yearly growth between the first and last reliable full years. Years left out in between do not change it. */
+export function growthRate(years: YearRecord[]): GrowthRate | null {
+  const usable = years.filter((record) => isReliable(record) && record.startedOn === null)
+  const [from, to] = [usable[0], usable.at(-1)]
+  if (!from?.revenue || !to?.revenue || from.year === to.year || from.revenue.inr <= 0 || to.revenue.inr <= 0) return null
+  return { rate: (to.revenue.inr / from.revenue.inr) ** (1 / (to.year - from.year)) - 1, from, to }
+}
+
+export interface ProfitTotal {
+  year: number
+  profit: number | null
+  /** Running total. Null when nothing was added, because the year is missing or in doubt. */
+  total: number | null
+}
+
+/** Profits and losses added up year by year, leaving out years that are missing or in doubt. */
+export function runningProfit(years: YearRecord[]): ProfitTotal[] {
+  let total = 0
+  return years.map((record) => {
+    const profit = record.unitSuspicion ? null : valueOf(record, 'profit')
+    if (profit === null) return { year: record.year, profit: null, total: null }
+    total += profit
+    return { year: record.year, profit, total }
+  })
 }

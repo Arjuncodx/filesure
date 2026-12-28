@@ -11,18 +11,18 @@
   height: 12px;
   margin-right: 8px;
   border-radius: 3px;
-  background: var(--violet-mid);
+  background: var(--accent);
   content: '';
 }
 .legend [data-key='profit']::before {
-  background: var(--violet);
+  background: var(--accent-dark);
 }
 .legend [data-key='loss']::before {
   background: var(--bad);
 }
 .layout {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-columns: 6rem minmax(0, 1fr);
   align-items: start;
   gap: var(--s5);
   margin-top: var(--s4);
@@ -32,7 +32,7 @@
 }
 .rail {
   position: sticky;
-  top: 88px;
+  top: 96px;
 }
 .rail ol {
   position: relative;
@@ -54,7 +54,7 @@
 .rail a::before {
   position: absolute;
   inset: 0 auto 0 6px;
-  border-left: 3px solid var(--violet-pale);
+  border-left: 2px solid var(--accent-sand);
   content: '';
 }
 .rail a::after {
@@ -64,7 +64,7 @@
   height: 15px;
   border: 3px solid var(--ground);
   border-radius: 50%;
-  background: var(--violet-mid);
+  background: var(--accent-line);
   content: '';
 }
 .rail a[data-tone='bad']::after {
@@ -75,7 +75,7 @@
 }
 .rail a:hover,
 .rail a[aria-current] {
-  color: var(--violet-deep);
+  color: var(--accent-dark);
 }
 .rail a[aria-current] {
   font-weight: var(--bold);
@@ -99,7 +99,7 @@
   padding: var(--s6);
 }
 .year {
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-weight: var(--bold);
 }
 .year + h2 {
@@ -129,7 +129,7 @@
   color: var(--warn-ink);
 }
 .kept strong {
-  color: var(--violet-deep);
+  color: var(--accent-dark);
 }
 .chapter[data-tone='bad'] .kept strong {
   color: var(--bad-ink);
@@ -164,8 +164,8 @@
   box-sizing: content-box;
   padding: 9px;
   border-radius: 12px;
-  background: var(--sky-pale);
-  color: var(--violet-deep);
+  background: var(--accent-tint);
+  color: var(--accent-dark);
 }
 .moments small {
   display: block;
@@ -201,13 +201,13 @@
   .rail a::before {
     inset: auto 0 6px;
     border: 0;
-    border-top: 3px solid var(--violet-pale);
+    border-top: 2px solid var(--accent-sand);
   }
   .rail a::after {
     display: none;
   }
   .rail a[aria-current]::before {
-    border-color: var(--violet);
+    border-color: var(--accent);
   }
   .rail a[data-tone='bad'] {
     color: var(--bad-ink);

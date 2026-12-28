@@ -12,8 +12,7 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false
   this.dispatchEvent(new Event('close'))
 }
-if (typeof window.matchMedia !== 'function') {
-  window.matchMedia = (query) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined }) as unknown as MediaQueryList
-}
+// Reduced motion, so charts draw at their final size at once.
+window.matchMedia = (query) => ({ matches: query.includes('reduced-motion'), media: query, addEventListener: () => undefined, removeEventListener: () => undefined }) as unknown as MediaQueryList
 Element.prototype.animate = () => ({ finished: Promise.resolve() }) as unknown as Animation
 Element.prototype.scrollIntoView = () => undefined

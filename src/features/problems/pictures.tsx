@@ -1,9 +1,9 @@
 import { ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
-import { formatDate, formatMoney } from '../../data/format'
+import { formatDate, formatShort, shortUnits } from '../../data/format'
 import { spanWords, type Picture } from '../../narrative/findings'
 import { Columns } from '../../shared/viz/Columns'
-import { Crystal } from '../../shared/viz/Crystal'
+import { Bar } from '../../shared/viz/Bar'
 import styles from './pictures.module.css'
 
 /** One drawing per kind of problem. Each prints its figures, so nothing depends on reading the shapes. */
@@ -46,7 +46,7 @@ function Loan({ amount, repaid, recorded, likely }: Of<'loan'>) {
       <li>
         <strong>Loan recorded</strong>
         <span>{formatDate(recorded)}</span>
-        {amount && <em>{amount}</em>}
+        {amount && <em>{shortUnits(amount)}</em>}
       </li>
       {likely && (
         <li data-likely>
@@ -67,7 +67,7 @@ function Copies({ rows }: Of<'copies'>) {
           <div key={row.name} data-same={row.first === row.second}>
             <dt>{row.name}</dt>
             <dd>
-              {row[pick]}
+              {shortUnits(row[pick])}
               {row.first === row.second && <Check size={15} strokeWidth={3} aria-label="same in both" />}
             </dd>
           </div>
@@ -94,20 +94,20 @@ function Revised({ rows }: Of<'revised'>) {
             <dd>
               <span className={styles.before}>
                 <small>First filed</small>
-                {formatMoney(row.before)}
+                {formatShort(row.before)}
               </span>
               <ArrowRight size={20} aria-hidden />
               <span>
                 <small>Corrected</small>
-                {formatMoney(row.after)}
+                {formatShort(row.after)}
               </span>
             </dd>
             <dd className={styles.pair} aria-hidden>
               <span>
-                <Crystal lying share={Math.abs(row.before) / largest} cut={row.before < 0 ? 'loss' : 'sales'} />
+                <Bar lying share={Math.abs(row.before) / largest} tone="earlier" />
               </span>
               <span>
-                <Crystal lying share={Math.abs(row.after) / largest} cut={row.after < 0 ? 'loss' : 'solid'} />
+                <Bar lying share={Math.abs(row.after) / largest} tone={row.after < 0 ? 'loss' : 'sales'} />
               </span>
             </dd>
           </div>

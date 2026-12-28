@@ -35,7 +35,7 @@
   gap: var(--s4) var(--s5);
 }
 .answers dt {
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-size: var(--t-small);
   font-weight: var(--bold);
 }
@@ -48,7 +48,7 @@
 }
 .minor > details > summary {
   padding: var(--s4) 0;
-  font: var(--bold) 1.125rem / 1.35 var(--head);
+  font: var(--bold) 0.9375rem / 1.35 var(--head);
 }
 .minor > details[open] {
   padding-bottom: var(--s4);
@@ -69,7 +69,7 @@
 .checks svg {
   flex: none;
   margin-top: 3px;
-  color: var(--violet);
+  color: var(--accent);
 }
 .checks [data-status='not-possible'] svg {
   color: var(--ink-soft);

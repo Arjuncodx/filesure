@@ -15,7 +15,7 @@
   white-space: nowrap;
   padding: var(--s1) var(--s3);
   border-radius: var(--radius-sm);
-  background: var(--violet-pale);
+  background: var(--accent-tint);
   color: var(--ink);
   font-size: var(--t-small);
 }

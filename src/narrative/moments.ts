@@ -37,7 +37,7 @@ export function momentText({ filing, text }: CompanyEvent): string {
 
 /** What each kind of filing is, in one sentence. */
 const MEANINGS: Record<string, string> = {
-  accounts: 'The yearly report of sales and profit.',
+  accounts: 'The yearly report of revenue and profit.',
   incorporation: 'The paper that creates a company.',
   'annual return': 'The yearly list of who owns and runs the company.',
   'share allotment': 'New shares given to people in return for money.',

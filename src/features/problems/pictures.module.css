@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 46px;
+  min-height: 44px;
   margin-top: var(--s4);
   padding: 0;
   border: 0;
@@ -16,7 +16,7 @@
   width: 48px;
   height: 28px;
   border-radius: 14px;
-  background: #8b7fa6;
+  background: var(--slate-2);
 }
 .switch i::after {
   position: absolute;
@@ -30,7 +30,7 @@
   transition: transform var(--quick) var(--ease);
 }
 .switch[aria-checked='true'] i {
-  background: var(--violet);
+  background: var(--accent);
 }
 .switch[aria-checked='true'] i::after {
   transform: translateX(20px);
@@ -59,7 +59,7 @@
   top: 16px;
   right: 0;
   left: 0;
-  border-top: 4px solid var(--violet-mid);
+  border-top: 4px solid var(--accent-line);
   content: '';
 }
 .loan li::after {
@@ -70,7 +70,7 @@
   height: 26px;
   border: 4px solid var(--surface);
   border-radius: 50%;
-  background: var(--violet);
+  background: var(--accent);
   content: '';
 }
 .loan li[data-wrong]::after {
@@ -80,19 +80,19 @@
   border-top-style: dashed;
 }
 .loan li[data-likely]::after {
-  border: 3px dashed var(--violet);
+  border: 3px dashed var(--accent);
   background: var(--surface);
 }
 .loan strong {
-  font: var(--bold) 1.0625rem / 1.25 var(--head);
+  font: var(--bold) 0.875rem / 1.25 var(--head);
 }
 .loan em {
   width: fit-content;
   margin-top: 4px;
   padding: 1px 8px;
   border-radius: 6px;
-  background: var(--violet-pale);
-  color: var(--violet-deep);
+  background: var(--accent-tint);
+  color: var(--accent-dark);
   font-size: var(--t-label);
   font-style: normal;
   font-weight: var(--bold);
@@ -111,7 +111,7 @@
   grid-area: 1 / 1;
   width: 62%;
   padding: var(--s4);
-  border: 1.5px solid var(--violet-mid);
+  border: 1px solid var(--accent-line);
   border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow-card);
@@ -121,7 +121,7 @@
   transform: translateY(28px);
 }
 .sheet > strong {
-  font: var(--bold) 1.0625rem / 1.3 var(--head);
+  font: var(--bold) 0.875rem / 1.3 var(--head);
 }
 .sheet dl {
   display: grid;
@@ -135,7 +135,7 @@
   font-size: var(--t-label);
 }
 .sheet dl > [data-same='true'] {
-  background: var(--violet-pale);
+  background: var(--accent-tint);
 }
 .sheet dt {
   color: var(--ink-soft);
@@ -149,7 +149,7 @@
 }
 .sheet svg {
   flex: none;
-  color: var(--violet);
+  color: var(--accent);
 }
 .revised {
   display: grid;
@@ -163,10 +163,10 @@
   align-items: center;
   gap: 4px var(--s5);
   margin-top: 4px;
-  font: var(--bold) 1.375rem / 1.3 var(--head);
+  font: var(--bold) 0.875rem / 1.3 var(--head);
 }
 .revised svg {
-  color: var(--violet);
+  color: var(--accent);
 }
 .before {
   color: var(--ink-soft);
@@ -196,7 +196,7 @@
   .loan li::before {
     inset: 8px auto -8px 11px;
     border-top: 0;
-    border-left: 4px solid var(--violet-mid);
+    border-left: 4px solid var(--accent-line);
   }
   .loan li:last-child::before {
     display: none;

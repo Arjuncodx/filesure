@@ -1,0 +1,39 @@
+/* Plain bars. The parent sets the full size and hides what slides past its edge, so only transform moves. */
+.column,
+.row {
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  transition: transform var(--panel) var(--ease);
+}
+.column {
+  border-radius: 6px 6px 0 0;
+  box-shadow: inset 1.5px 1.5px 0 rgb(255 255 255 / 0.3);
+  transform: translateY(calc((1 - var(--share)) * 100%));
+}
+.row {
+  border-radius: 0 6px 6px 0;
+  transform: translateX(calc((var(--share) - 1) * 100%));
+}
+.flat {
+  border-radius: 0;
+  box-shadow: none;
+}
+.sales {
+  --fill: linear-gradient(#d9764f, #b84f2a);
+}
+.profit {
+  --fill: linear-gradient(#a5502f, #7c3318);
+}
+.costs {
+  --fill: linear-gradient(#56555e, #35343b);
+}
+.earlier {
+  --fill: linear-gradient(#ead0c4, #dfbbab);
+}
+.loss {
+  --fill: repeating-linear-gradient(135deg, var(--bad) 0 4px, #c4705f 4px 6px);
+}
+.warn {
+  --fill: repeating-linear-gradient(135deg, var(--warn) 0 3px, var(--warn-pale) 3px 6px);
+}

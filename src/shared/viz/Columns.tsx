@@ -1,20 +1,18 @@
-import { formatMoney } from '../../data/format'
+import { formatShort } from '../../data/format'
 import styles from './Columns.module.css'
-import { Crystal, type Cut } from './Crystal'
+import { Bar, type Tone } from './Bar'
 
 export interface ColumnItem {
   label: string
   /** Null when not reported. It is drawn as an empty slot, never as zero. */
   inr: number | null
-  cut?: Cut
+  tone?: Tone
   /** Profit drawn as the base of the column; a loss hangs below the floor. Same scale as the column. */
   profit?: number | null
   doubt?: boolean
 }
 
-const short = (inr: number) => formatMoney(inr).replace(' crore', ' cr')
-
-/** A few crystals side by side on one scale, each with its figure printed on top. */
+/** A few bars side by side on one scale, each with its figure printed on top. */
 export function Columns({ items, height = '9.5rem', scale = 1 }: { items: ColumnItem[]; height?: string; scale?: number }) {
   const tallest = Math.max(scale, ...items.map((item) => Math.abs(item.inr ?? 0)))
   return (
@@ -31,18 +29,18 @@ export function Columns({ items, height = '9.5rem', scale = 1 }: { items: Column
               ) : (
                 <>
                   <span className={styles.window}>
-                    <Crystal share={share} cut={item.cut ?? (item.doubt ? 'warn' : 'sales')} />
-                    {!loss && profitShare > 0 && <Crystal share={profitShare} cut="solid" flat className={styles.base} />}
+                    <Bar share={share} tone={item.tone ?? (item.doubt ? 'warn' : 'sales')} />
+                    {!loss && profitShare > 0 && <Bar share={profitShare} tone="profit" flat className={styles.base} />}
                   </span>
                   <span className={styles.value} style={{ transform: `translateY(${(1 - share) * 100}%)` }}>
-                    <strong>{short(item.inr)}</strong>
+                    <strong>{formatShort(item.inr)}</strong>
                   </span>
                 </>
               )}
             </span>
             {loss && (
               <span className={styles.loss} style={{ height: `max(6px, calc(${height} * ${profitShare}))` }}>
-                <Crystal share={1} cut="loss" flat />
+                <Bar share={1} tone="loss" flat />
               </span>
             )}
             <span className={styles.label}>{item.label}</span>

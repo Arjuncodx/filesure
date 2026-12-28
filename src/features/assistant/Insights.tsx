@@ -1,4 +1,3 @@
-import { Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { askServer } from '../../ai/client'
 import type { FailReason, Insight } from '../../ai/contract'
@@ -6,7 +5,7 @@ import { insightsByRules } from '../../ai/rules'
 import type { Analysis } from '../../data/analyze'
 import { buildFacts } from '../../narrative/facts'
 import { Prose } from '../../shared/ui/Prose'
-import { FactLinks } from './AnswerView'
+import { Citations } from './AnswerView'
 import styles from './Insights.module.css'
 
 type State = { status: 'idle' | 'loading' } | { status: 'ready'; insights: Insight[]; fallback: FailReason | null }
@@ -54,12 +53,12 @@ export function Insights({ analysis, ownFile }: { analysis: Analysis; ownFile: b
   if (facts.length === 0) return null
   const ready = state.status === 'ready'
   return (
-    <section ref={section} className="section" aria-labelledby="insights" aria-busy={state.status === 'loading'}>
+    <section ref={section} className={styles.section} aria-labelledby="insights" aria-busy={state.status === 'loading'}>
       <div className={styles.top}>
         <h2 id="insights">What stands out</h2>
         {ready && state.fallback === null && (
           <span className="tag">
-            <Sparkles size={14} aria-hidden /> AI explanation
+            AI explanation
           </span>
         )}
         {ready && state.fallback !== null && (
@@ -69,26 +68,26 @@ export function Insights({ analysis, ownFile }: { analysis: Analysis; ownFile: b
         )}
       </div>
       {state.status === 'idle' && ownFile ? (
-        <div className={`card ${styles.ask}`}>
+        <div className={styles.ask}>
           <p>Gemini can point out three things. The figures and names in your file would be sent to Google, which may use them to improve its products.</p>
           <button type="button" className="button" data-strong onClick={load}>
-            <Sparkles size={17} aria-hidden /> Show insights
+            Show insights
           </button>
         </div>
       ) : (
         <ul className={styles.list}>
           {ready
             ? state.insights.map((insight) => (
-                <li key={insight.title} className="card">
+                <li key={insight.title}>
                   <h3>{insight.title}</h3>
                   <p>
                     <Prose>{insight.text}</Prose>
                   </p>
-                  <FactLinks cited={insight.factIds.flatMap((id) => facts.find((fact) => fact.id === id) ?? []).slice(0, 2)} />
+                  <Citations cited={insight.factIds.flatMap((id) => facts.find((fact) => fact.id === id) ?? []).slice(0, 2)} />
                 </li>
               ))
             : [0, 1, 2].map((index) => (
-                <li key={index} className={`card ${styles.loading}`}>
+                <li key={index} className={styles.loading}>
                   <span className="sr-only">{index === 0 ? 'Reading the filings…' : ''}</span>
                   <i /> <i /> <i />
                 </li>

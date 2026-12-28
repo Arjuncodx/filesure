@@ -1,8 +1,8 @@
 # FileSure: a company's story from its filings
 
-One JSON file of a company's government filings goes in. A story a shop owner can follow comes out: how sales and profit moved, what happened each year, and which numbers should not be trusted yet.
+One JSON file of a company's government filings goes in. A story a shop owner can follow comes out: how revenue and profit moved, what happened each year, and which numbers should not be trusted yet.
 
-The sample company, Tarangini Packaging Private Limited, is made up. You can open your own file with **Open a file**. It is read in your browser. If you ask the AI about it, the figures worked out from it, with names and dates, go to Google Gemini. The app says so first.
+The sample company, Tarangini Packaging Private Limited, is made up. You can open your own file from the round company button at the top right. It is read in your browser. If you ask the AI about it, the figures worked out from it, with names and dates, go to Google Gemini. The app says so first.
 
 ![Overview](docs/screenshots/1-overview-1440.png)
 
@@ -29,12 +29,15 @@ npm run dev
 | Page | What it answers |
 |---|---|
 | Overview | How is the company doing, in one screen? |
-| Year by year | What happened, one chapter per year |
-| Problems found | What looks wrong, what we did, what you can do |
-| Compare years | Any two years, mirrored. The address keeps the choice, so it can be shared |
-| Filings | Every record, with search, filters and a table |
+| Financial Performance | What happened, one chapter per year. A second tab puts any two years side by side |
+| Revenue & Profit | How much came in, what was left, and how that changed |
+| Balance Sheet | What owners and lenders put in, and whether anything is still owed |
+| Cash Flow | Money in from shares and loans, beside each year's profit or loss |
+| Filing History | Every record, with search, filters and a table |
+| Data Quality | What looks wrong, what we did, what you can do |
+| AI Insights | Three things that stand out, and a place to ask |
 
-"Ask about this company" is on every page. "Explain simply" sits beside the charts and problems.
+**Ask FileSure** opens the analyst on every page. "Explain" sits beside the charts and problems. The two years at the top drive Overview, Revenue & Profit and AI Insights; the other pages always show every year.
 
 ## How it is built
 
@@ -58,7 +61,7 @@ question + facts
 1. Our code works out every number and sends them as short facts, each with an id.
 2. Gemini must reply in a fixed format and name the facts it used.
 3. The server refuses a reply with any figure that is not in those facts. It tries once more, then falls back to fixed rules.
-4. Each answer is labelled as AI and links to the figures behind it. Charts in answers are drawn from our data, not by the AI.
+4. Each answer is labelled as AI and links to the filings behind it. Charts in answers are drawn from our data, not by the AI.
 
 The key is only read on the server. Requests are limited to 10 a minute and 150 a day per address, and by size.
 
@@ -69,17 +72,19 @@ The key is only read on the server. Requests are limited to 10 a minute and 150 
 - **Corrected filings win.** 2021-22 was filed twice. The later version is used and the earlier one is still listed.
 - **Repeated copies count once.** Filing S1081 is in the data twice.
 - **Facts and guesses look different.** Anything we infer is labelled "Possible explanation".
-- **Charts are SVG and CSS.** An earlier 3D version was slow, so it was replaced.
-- **Fonts are hosted with the site.** Headings are Bricolage Grotesque. Body text is Plus Jakarta Sans because Hanken Grotesk, the first choice, has no ₹ sign.
+- **Missing panels say so.** The file has no assets, EBITDA, segments, company number (CIN) or cash flow statement. Those lines read "Not reported" instead of an estimate.
+- **Two scales are never mixed.** Revenue and profit each have their own chart, and the margin has its own strip.
+- **Charts wait for the words.** Each chart loads as it nears the screen. On a slowed test computer the page is still 0.1 to 0.3 seconds slower than the earlier hand-drawn version.
+- **Fonts are hosted with the site.** Inter for text, JetBrains Mono for filing numbers.
 
-Packages beyond React, Router and Vite: `zustand` (the open file and the chat are shared by pages), `lucide-react` (icons), two `@fontsource` packages (fonts).
+Packages beyond React, Router and Vite: `zustand` (the open file and the chat are shared by pages), `lucide-react` (icons), `recharts` (axes, tooltips and resizing for the charts), two `@fontsource` packages (fonts).
 
 ## Assumptions
 
 - A financial year runs from April to March.
-- "Costs" means sales minus profit, because the file has no cost figures.
+- "Costs" means revenue minus profit, because the file has no cost figures.
 - When a year has several filings, the one marked revised, or else the latest, is right.
-- Amounts are shown rounded, such as ₹11.25 crore. Sums use the exact values.
+- Amounts are shown rounded, such as ₹11.25 Cr (crore) or ₹54 L (lakh). Sums use the exact values.
 
 ## Limits
 

@@ -10,11 +10,11 @@ describe('chapters', () => {
     expect(buildChapters(analysisOf(realJson)).map(({ label, title }) => `${label} ${title}`)).toEqual([
       '2016-17 A start at a loss',
       '2017-18 The first profit',
-      '2018-19 Sales more than doubled',
+      '2018-19 Revenue more than doubled',
       '2019-20 Profit turns to loss',
       '2020-21 The missing year',
       '2021-22 Back in profit',
-      '2022-23 A big jump in sales',
+      '2022-23 A big jump in revenue',
       '2023-24 A number that doesn’t fit',
       '2024-25 The biggest year yet',
     ])
@@ -30,19 +30,19 @@ describe('chapters', () => {
     expect(chapters.flatMap((chapter) => chapter.moments).filter((moment) => moment.dateInDoubt)).toHaveLength(1)
   })
   it('works for other histories', () => {
-    expect(titles([[100, 10], [90, 8], [91, -2], [80, -4]])).toEqual(['The first accounts', 'Sales slipped', 'Profit turns to loss', 'Another loss'])
+    expect(titles([[100, 10], [90, 8], [91, -2], [80, -4]])).toEqual(['The first accounts', 'Revenue slipped', 'Profit turns to loss', 'Another loss'])
   })
 })
 
 describe('plain overview', () => {
   it('skips the doubtful year', () => {
     const plain = plainOverview(analysisOf(realJson))
-    expect(plain?.headline).toBe('Sales grew 76% in two years, and profit grew even faster.')
+    expect(plain?.headline).toBe('Revenue grew 76% in two years, and profit grew even faster.')
     expect(plain?.salesChange).toBe('76% more than 2022-23')
     expect(plain?.kept).toBe(9)
   })
   it('says so when profit falls or turns to loss', () => {
-    expect(plainOverview(analysisOf(fileWith(accounts([[100, 10], [120, 5]]))))?.headline).toBe('Sales grew 20% in a year, but profit fell.')
-    expect(plainOverview(analysisOf(fileWith(accounts([[100, 10], [120, -5]]))))?.headline).toBe('Sales grew 20% in a year, and the company made a loss.')
+    expect(plainOverview(analysisOf(fileWith(accounts([[100, 10], [120, 5]]))))?.headline).toBe('Revenue grew 20% in a year, but profit fell.')
+    expect(plainOverview(analysisOf(fileWith(accounts([[100, 10], [120, -5]]))))?.headline).toBe('Revenue grew 20% in a year, and the company made a loss.')
   })
 })

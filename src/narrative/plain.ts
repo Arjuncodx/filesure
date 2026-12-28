@@ -22,15 +22,9 @@ export interface PlainOverview {
 export const shortYear = (label: string): string => label.replace('FY', '')
 
 /** The data layer's wording in everyday terms. Figures are never touched. */
-export const plainWords = (text: string): string =>
-  text
-    .replace(/FY(?=\d{4}-\d{2})/g, '')
-    .replace(/\bRevenue\b/g, 'Sales')
-    .replace(/\brevenue\b/g, 'sales')
-    .replace(/\bSales (is|was)\b/g, (_, verb: string) => `Sales ${verb === 'is' ? 'are' : 'were'}`)
-    .replace(/\bsales (is|was)\b/g, (_, verb: string) => `sales ${verb === 'is' ? 'are' : 'were'}`)
+export const plainWords = (text: string): string => text.replace(/FY(?=\d{4}-\d{2})/g, '')
 
-/** 0.091 -> ₹9.10 kept from every ₹100 of sales */
+/** 0.091 -> ₹9.10 kept from every ₹100 of revenue */
 export const keptFrom100 = (margin: number): string => `${margin < 0 ? '−' : ''}₹${Math.abs(margin * 100).toFixed(2)}`
 
 export function plainOverview({ company }: Analysis): PlainOverview | null {
@@ -49,7 +43,7 @@ export function plainOverview({ company }: Analysis): PlainOverview | null {
 
   let headline = `These are the first accounts for ${shortYear(record.label)}.`
   if (ratio !== null) {
-    const first = ratio === 0 ? `Sales stayed level ${time}` : `Sales ${ratio > 0 ? 'grew' : 'fell'} ${formatPercent(Math.abs(ratio))} ${time}`
+    const first = ratio === 0 ? `Revenue stayed level ${time}` : `Revenue ${ratio > 0 ? 'grew' : 'fell'} ${formatPercent(Math.abs(ratio))} ${time}`
     const second =
       record.profit && record.profit.inr < 0
         ? ', and the company made a loss.'

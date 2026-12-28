@@ -18,6 +18,12 @@ export function formatMoney(inr: number): string {
   return formatExact(inr)
 }
 
+/** Money in words for sentences becomes the short form for tables and cards: "₹11.25 crore" -> "₹11.25 Cr". */
+export const shortUnits = (text: string): string => text.replace(/ crore\b/g, '\u00a0Cr').replace(/ lakh\b/g, '\u00a0L')
+
+/** 112460000 -> ₹11.25 Cr */
+export const formatShort = (inr: number): string => shortUnits(formatMoney(inr))
+
 /** 0.763 -> 76%, 0.0765 -> 7.7% */
 export function formatPercent(ratio: number): string {
   const percent = Math.abs(ratio * 100)
@@ -31,6 +37,12 @@ export const formatPoints = (points: number): string =>
   `${Math.abs(points).toFixed(1)} percentage ${Math.abs(points).toFixed(1) === '1.0' ? 'point' : 'points'}`
 
 export const formatYear = (year: number): string => `FY${year}-${String((year + 1) % 100).padStart(2, '0')}`
+
+/** 2024 -> FY25 */
+export const formatFy = (year: number): string => `FY${String((year + 1) % 100).padStart(2, '0')}`
+
+/** 2024 -> FY 2024–25 */
+export const formatFyLong = (year: number): string => `FY ${year}–${String((year + 1) % 100).padStart(2, '0')}`
 
 export const formatDate = (iso: string): string =>
   new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(

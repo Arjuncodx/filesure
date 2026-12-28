@@ -16,26 +16,35 @@ export interface Fact {
   figure: string | null
   /** Where in the app the figure can be checked. */
   href: string
+  /** The filings it comes from, for citations. A comparison of two years has two; a missing year has none. */
+  sources: Source[]
 }
+
+export interface Source {
+  id: string
+  name: string
+}
+
+const accountsOf = (record: YearRecord | undefined): Source[] => (record?.filing?.id ? [{ id: record.filing.id, name: `Accounts ${shortYear(record.label)}` }] : [])
 
 /** Keeps the request small for companies with a very long history. */
 export const FACT_YEARS = 15
 
 function yearFacts(record: YearRecord, years: YearRecord[]): Fact[] {
   const year = shortYear(record.label)
-  const href = `/story#year-${record.year}`
+  const href = `/performance#year-${record.year}`
   const facts: Fact[] = []
-  const add = (kind: string, label: string, figure: string | null, text: string) => facts.push({ id: `${kind}-${year}`, label, figure, text, href })
+  const add = (kind: string, label: string, figure: string | null, text: string, sources = accountsOf(record)) => facts.push({ id: `${kind}-${year}`, label, figure, text, href, sources })
 
   if (record.status === 'missing') {
-    add('missing', `Accounts for ${year}`, null, `There are no accounts for ${year} in the data. Sales and profit for ${year} are not reported.`)
+    add('missing', `Accounts for ${year}`, null, `There are no accounts for ${year} in the data. Revenue and profit for ${year} are not reported.`)
     return facts
   }
   const doubt = record.unitSuspicion
   const note = doubt ? ' as filed, but the unit is in doubt, so do not compare it with other years' : ''
   const { revenue, profit } = record
-  if (revenue) add('sales', `Sales in ${year}`, formatMoney(revenue.inr), `Sales in ${year} were ${formatMoney(revenue.inr)}${note}.`)
-  else add('sales', `Sales in ${year}`, null, `Sales in ${year} are not reported.`)
+  if (revenue) add('sales', `Revenue in ${year}`, formatMoney(revenue.inr), `Revenue in ${year} was ${formatMoney(revenue.inr)}${note}.`)
+  else add('sales', `Revenue in ${year}`, null, `Revenue in ${year} is not reported.`)
   if (profit) {
     const word = profit.inr < 0 ? 'Loss' : 'Profit'
     add('profit', `${word} in ${year}`, formatMoney(Math.abs(profit.inr)), `${word} in ${year} was ${formatMoney(Math.abs(profit.inr))}${note}.`)
@@ -43,19 +52,19 @@ function yearFacts(record: YearRecord, years: YearRecord[]): Fact[] {
   if (doubt) return facts
 
   const costs = impliedCosts(record)
-  if (costs !== null) add('costs', `Costs in ${year}`, formatMoney(costs), `Costs in ${year} were ${formatMoney(costs)}. This is sales minus profit; the filings do not say what the money was spent on.`)
+  if (costs !== null) add('costs', `Costs in ${year}`, formatMoney(costs), `Costs in ${year} were ${formatMoney(costs)}. This is revenue minus profit; the filings do not say what the money was spent on.`)
   const margin = marginOf(record)
   if (margin !== null) {
     const amount = keptFrom100(Math.abs(margin))
-    add('kept', `${margin < 0 ? 'Lost for' : 'Kept from'} every ₹100 in ${year}`, amount, `In ${year} the company ${margin < 0 ? 'lost' : 'kept'} ${amount} ${margin < 0 ? 'for' : 'from'} every ₹100 of sales.`)
+    add('kept', `${margin < 0 ? 'Lost for' : 'Kept from'} every ₹100 in ${year}`, amount, `In ${year} the company ${margin < 0 ? 'lost' : 'kept'} ${amount} ${margin < 0 ? 'for' : 'from'} every ₹100 of revenue.`)
   }
-  for (const [metric, word] of [['revenue', 'Sales'], ['profit', 'Profit']] as const) {
+  for (const [metric, word] of [['revenue', 'Revenue'], ['profit', 'Profit']] as const) {
     const comparison = compareWithLastReliableYear(years, record.year, metric)
     const change: Change | undefined = comparison?.change
     if (!comparison?.from || change?.kind !== 'percent' || change.direction === 'flat') continue
     const size = `${formatPercent(Math.abs(change.ratio))} ${change.ratio > 0 ? 'more' : 'less'}`
     const from = shortYear(comparison.from)
-    add(`${word.toLowerCase()}-change`, `${word} in ${year}, against ${from}`, size, `${word} in ${year} ${word === 'Sales' ? 'were' : 'was'} ${size} than in ${from}.`)
+    add(metric === 'revenue' ? 'sales-change' : 'profit-change', `${word} in ${year}, against ${from}`, size, `${word} in ${year} was ${size} than in ${from}.`, [...accountsOf(record), ...accountsOf(years.find((item) => item.label === comparison.from))])
   }
   return facts
 }
@@ -64,6 +73,7 @@ function yearFacts(record: YearRecord, years: YearRecord[]): Fact[] {
 function directorsFact({ company }: Analysis): Fact[] {
   const people = new Set<string>()
   let last: number | null = null
+  let sources: Source[] = []
   for (const { filing, year } of company.events) {
     const form = filing.form.toLowerCase()
     const { directors, name } = filing.raw
@@ -72,10 +82,11 @@ function directorsFact({ company }: Analysis): Fact[] {
     else if (form === 'director left' && typeof name === 'string') people.delete(name)
     else continue
     last = year
+    sources = filing.id ? [{ id: filing.id, name: filing.form }] : []
   }
   if (people.size === 0 || last === null) return []
   const text = `Going by the names that joined and left in these filings, the directors who run the company are ${joinWords([...people])}.`
-  return [{ id: 'directors', label: 'Directors', figure: null, text, href: `/story#year-${last}` }]
+  return [{ id: 'directors', label: 'Directors', figure: null, text, href: `/performance#year-${last}`, sources }]
 }
 
 const built = new WeakMap<Analysis, Fact[]>()
@@ -85,6 +96,14 @@ export function buildFacts(analysis: Analysis): Fact[] {
   const facts = built.get(analysis) ?? listFacts(analysis)
   built.set(analysis, facts)
   return facts
+}
+
+/** Every filing a problem was found in, each named once. */
+function sourcesOf({ company }: Analysis, ids: (string | null | undefined)[]): Source[] {
+  return [...new Set(ids)].flatMap((id) => {
+    const filing = company.filings.find((item) => item.id !== null && item.id === id)
+    return filing?.id ? [{ id: filing.id, name: filing.form }] : []
+  })
 }
 
 function listFacts(analysis: Analysis): Fact[] {
@@ -98,7 +117,8 @@ function listFacts(analysis: Analysis): Fact[] {
       label: finding.title,
       figure: null,
       text: `Problem in the data: ${finding.title}. ${finding.meaning} What was done: ${finding.done} What the reader can do: ${finding.action}${finding.possible ? ` Possible explanation, not proven: ${finding.possible}` : ''}`,
-      href: `/problems#${finding.id}`,
+      href: `/quality#${finding.id}`,
+      sources: sourcesOf(analysis, finding.sources.map((source) => source.filingId)),
     })),
     ...directorsFact(analysis),
     ...buildChapters(analysis)
@@ -110,7 +130,8 @@ function listFacts(analysis: Analysis): Fact[] {
         label: moment.text,
         figure: null,
         text: `${moment.text}. ${moment.filed ? `Filed on ${formatDate(moment.filed)}, in ${chapter.label}.` : 'The filing date is not reported.'}${moment.dateInDoubt ? ' This date looks wrong.' : ''}`,
-        href: `/story#year-${chapter.year}`,
+        href: `/performance#year-${chapter.year}`,
+        sources: moment.filingId ? [{ id: moment.filingId, name: moment.form }] : [],
       })),
   ]
 }

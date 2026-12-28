@@ -2,7 +2,7 @@ import type { SourceRef } from '../../data/types'
 import styles from './Sources.module.css'
 
 const FIELDS: Record<string, string> = {
-  revenue: 'Sales',
+  revenue: 'Revenue',
   profit: 'Profit',
   unit: 'Unit',
   filed: 'Filed on',

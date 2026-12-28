@@ -12,7 +12,7 @@
   overscroll-behavior: contain;
 }
 .dialog::backdrop {
-  background: rgb(18 41 38 / 0.5);
+  background: rgb(23 22 27 / 0.45);
 }
 .content {
   display: grid;
@@ -27,7 +27,7 @@
 }
 .top p {
   flex: 1;
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-weight: var(--bold);
 }
 .top button {
@@ -112,18 +112,18 @@
   position: absolute;
   inset: 0;
   border-radius: 0 4px 4px 0;
-  background: linear-gradient(90deg, var(--green), var(--green-lift));
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
   transform: translateX(calc((var(--share) - 1) * 100%));
   transition: transform var(--panel) var(--ease);
 }
 .track > [data-tone='profit'] {
-  background: var(--gold);
+  background: var(--warn);
 }
 .track > [data-tone='loss'] {
-  background: var(--clay);
+  background: var(--bad);
 }
 .track > [data-tone='doubt'] {
-  background: repeating-linear-gradient(135deg, var(--gold) 0 3px, var(--gold-pale) 3px 6px);
+  background: repeating-linear-gradient(135deg, var(--warn) 0 3px, var(--warn-pale) 3px 6px);
 }
 .margin {
   grid-template-columns: minmax(0, 1fr) 7rem;
@@ -137,7 +137,7 @@
 .moments li {
   display: grid;
   padding-left: var(--s4);
-  border-left: 3px solid var(--violet-mid);
+  border-left: 3px solid var(--accent-line);
 }
 .moments li[data-doubt='true'] {
   border-color: var(--warn);

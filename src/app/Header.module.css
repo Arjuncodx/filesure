@@ -1,0 +1,333 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 78px;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.menu {
+  display: none;
+}
+.company {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.name strong {
+  overflow: hidden;
+  font-size: 1.1875rem;
+  font-weight: var(--heavy);
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name span {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 20px;
+  background: var(--accent-tint);
+  color: var(--accent-dark);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.ids {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search {
+  position: relative;
+  display: flex;
+  flex: 0 1 15.5rem;
+  align-items: center;
+  gap: 8px;
+  min-width: 9rem;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+.search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-line);
+}
+.search svg {
+  flex: none;
+}
+.search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: var(--t-small);
+}
+.search input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.results,
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+}
+.results {
+  width: max(100%, 24rem);
+  padding: 6px;
+}
+.results[hidden] {
+  display: none;
+}
+.results li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: var(--t-small);
+  cursor: pointer;
+}
+.results li[aria-selected='true'] {
+  background: var(--accent-tint);
+}
+.results li span,
+.results li small {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.results strong {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.results .nothing {
+  display: block;
+  padding: 10px;
+  color: var(--ink-soft);
+  cursor: default;
+}
+.pickers {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f1efea;
+}
+.pickers label {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pickers select {
+  height: 32px;
+  max-width: 9.75rem;
+  padding: 0 26px 0 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  font-size: var(--t-small);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+.pickers label:first-child select {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(23 22 27 / 0.06);
+}
+.pickers [data-second] select {
+  color: var(--ink-soft);
+  font-weight: var(--regular);
+}
+.pickers svg {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+}
+/* Keeps the second row of a narrow header while the filings load, so the page does not jump. */
+.pickers[data-wait] {
+  display: none;
+}
+.popup {
+  position: relative;
+  flex: none;
+}
+.round,
+.avatar {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.round:hover {
+  background: var(--sunk);
+}
+.round i {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.avatar {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--accent-dark);
+  font-size: var(--t-small);
+  font-weight: var(--bold);
+}
+.panel {
+  width: 18rem;
+  padding: 14px 8px 8px;
+}
+.panel h2,
+.panel p {
+  padding: 0 10px;
+}
+.panel h2 {
+  font-size: var(--t-body);
+}
+.panel p {
+  margin-bottom: 6px;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+}
+.panel a,
+.panel button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-size: var(--t-small);
+  text-align: left;
+  text-decoration: none;
+}
+.panel :is(a, button):hover {
+  background: var(--accent-tint);
+}
+.panel svg {
+  color: var(--accent);
+}
+@media (max-width: 1279px) {
+  .search {
+    flex-basis: 11rem;
+  }
+}
+@media (max-width: 999px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 8px;
+    height: auto;
+    padding: 8px 1rem 10px;
+  }
+  .menu {
+    display: grid;
+    flex: none;
+    place-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -10px;
+    border: 0;
+    background: none;
+  }
+  /* Fills the first row beside the four buttons, so the search and the years go below. */
+  .company {
+    flex: 1 1 calc(100% - 13.5rem);
+  }
+  .name strong {
+    font-size: 1rem;
+  }
+  .round,
+  .avatar {
+    width: 44px;
+    height: 44px;
+  }
+  .search {
+    flex: 1 1 14rem;
+    order: 5;
+    height: 44px;
+  }
+  .pickers {
+    order: 6;
+  }
+  .pickers[data-wait] {
+    display: block;
+    flex: 1 0 100%;
+    height: 50px;
+  }
+  .pickers select {
+    height: 44px;
+  }
+  .results {
+    right: auto;
+    left: 0;
+    width: min(24rem, calc(100vw - 2rem));
+  }
+}
+@media (max-width: 599px) {
+  .name span {
+    display: none;
+  }
+  .search {
+    display: none;
+  }
+  .pickers {
+    flex: 1 0 100%;
+  }
+  .pickers label {
+    flex: 1;
+  }
+  .pickers select {
+    width: 100%;
+    max-width: none;
+  }
+  .panel {
+    position: fixed;
+    top: 64px;
+    right: 1rem;
+  }
+}

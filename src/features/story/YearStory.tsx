@@ -2,7 +2,7 @@ import { ArrowUpFromLine, FileText, Flag, HandCoins, ScrollText, UserRound } fro
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { THRESHOLDS } from '../../config/thresholds'
 import type { Analysis } from '../../data/analyze'
-import { formatDate, formatMoney } from '../../data/format'
+import { formatDate, formatShort } from '../../data/format'
 import type { YearRecord } from '../../data/types'
 import { buildChapters, type Chapter, type Moment, type MomentKind } from '../../narrative/chapters'
 import { keptFrom100, shortYear } from '../../narrative/plain'
@@ -62,7 +62,7 @@ const ChapterSection = memo(function ChapterSection({ chapter, before, analysis 
           <div className={styles.figure}>
             <BigMoney inr={figure.inr} className={styles.number} />
             <p>
-              {figure.label === 'Loss' ? 'lost' : 'sales'}
+              {figure.label === 'Loss' ? 'lost' : 'revenue'}
               {record?.unitSuspicion && ', as filed'}
             </p>
           </div>
@@ -89,7 +89,7 @@ const ChapterSection = memo(function ChapterSection({ chapter, before, analysis 
           <Columns height="12rem" items={[...(before ? [columnOf(before)] : []), columnOf(record)]} />
         {margin !== null && (
           <p className={styles.kept}>
-            <strong>{keptFrom100(Math.abs(margin))}</strong> {margin < 0 ? 'lost for' : 'kept from'} every ₹100 of sales
+            <strong>{keptFrom100(Math.abs(margin))}</strong> {margin < 0 ? 'lost for' : 'kept from'} every ₹100 of revenue
           </p>
         )}
         </div>
@@ -149,12 +149,12 @@ export function YearStory({ analysis }: { analysis: Analysis }) {
 
   return (
     <>
-      <h1 className="title">{first && last && first !== last ? `Sales went from ${formatMoney(first.inr)} to ${formatMoney(last.inr)}` : 'What happened each year'}</h1>
+      <h1 className="title">{first && last && first !== last ? `Revenue went from ${formatShort(first.inr)} to ${formatShort(last.inr)}` : 'What happened each year'}</h1>
       {chapters.length === 0 ? (
         <p className="lead">No filing in this file can be placed in a year.</p>
       ) : (
         <ul className={styles.legend} aria-hidden>
-          <li data-key="sales">Sales</li>
+          <li data-key="sales">Revenue</li>
           <li data-key="profit">Part kept as profit</li>
           <li data-key="loss">Loss</li>
         </ul>

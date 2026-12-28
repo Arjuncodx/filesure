@@ -54,7 +54,7 @@ export function answerByRules(question: string, analysis: Analysis, facts: Fact[
     const plain = plainOverview(analysis)
     if (plain) return { text: plain.headline, factIds: pick(new RegExp(`^(sales|sales-change|profit-change)-${shortYear(plain.record.label)}$`)).map((fact) => fact.id), view: 'trend', years: reliable.slice(-5) }
   }
-  return { text: 'We can answer questions about sales, profit, losses, loans, directors, missing years and problems in the data. Try naming a year, such as ' + (latest ?? 'the latest one') + '.', factIds: [], view: 'none', years: [] }
+  return { text: 'We can answer questions about revenue, profit, losses, loans, directors, missing years and problems in the data. Try naming a year, such as ' + (latest ?? 'the latest one') + '.', factIds: [], view: 'none', years: [] }
 }
 
 export function insightsByRules(analysis: Analysis, facts: Fact[]): Insight[] {
@@ -64,7 +64,7 @@ export function insightsByRules(analysis: Analysis, facts: Fact[]): Insight[] {
   const make = (title: string | undefined, fact: Fact | undefined): Insight[] => (title && fact ? [{ title, text: fact.text, factIds: [fact.id] }] : [])
   const problem = find('problem-1')
   return [
-    ...make('How sales moved', find(`sales-change-${year}`)),
+    ...make('How revenue moved', find(`sales-change-${year}`)),
     ...make('What the company keeps', find(`kept-${year}`)),
     ...(problem ? [{ title: problem.label, text: 'This is the most serious thing to check in the filings.', factIds: [problem.id] }] : []),
   ]

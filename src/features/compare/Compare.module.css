@@ -12,12 +12,12 @@
 }
 .picker select {
   min-width: 11rem;
-  min-height: 48px;
+  min-height: 44px;
   padding: 0 var(--s3);
-  border: 1.5px solid var(--violet-mid);
+  border: 1px solid var(--accent-line);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  font: var(--bold) 1.125rem / 1.2 var(--head);
+  font: var(--bold) 0.9375rem / 1.2 var(--head);
 }
 .mirror {
   padding: var(--s6);
@@ -47,7 +47,7 @@
   text-align: center;
 }
 .middle p {
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-size: var(--t-small);
   font-weight: var(--bold);
 }
@@ -59,7 +59,7 @@
   gap: 6px;
 }
 .side strong {
-  font: var(--heavy) 1.75rem / 1.15 var(--head);
+  font: var(--heavy) 1.25rem / 1.15 var(--head);
   letter-spacing: -0.02em;
 }
 .side strong[data-loss='true'] {
@@ -79,7 +79,7 @@
   transform: scaleX(-1);
 }
 .track[data-missing='true'] {
-  border: 2px dashed var(--violet-mid);
+  border: 2px dashed var(--accent-line);
   border-radius: 8px;
 }
 .note {
@@ -99,7 +99,7 @@
 }
 .kept strong {
   margin: 4px 0;
-  color: var(--violet);
+  color: var(--accent);
   font-size: var(--t-medium);
 }
 .kept[data-loss='true'] strong {

@@ -1,0 +1,315 @@
+/* Pieces every page is built from: number cards, panels, tables and labels. */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.kpi,
+.panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.kpi {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 5px;
+  min-height: 7.75rem;
+  padding: 0.875rem 1rem;
+}
+.kpi h2 {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.kpi > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.kpi strong {
+  font-size: 1.4375rem;
+  font-weight: var(--heavy);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.kpi strong[data-loss='true'] {
+  color: var(--bad-ink);
+}
+.kpi strong[data-none='true'] {
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.69;
+}
+.kpi > .foot {
+  flex-wrap: nowrap;
+  align-items: flex-end;
+}
+.kpi .foot p {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.kpi .foot > :last-child:not(p) {
+  flex: none;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--accent-tint);
+  color: var(--accent-dark);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.badge[data-tone='bad'] {
+  background: var(--bad-pale);
+  color: var(--bad-ink);
+}
+.badge[data-tone='warn'] {
+  background: var(--warn-pale);
+  color: var(--warn-ink);
+}
+.badge[data-tone='plain'] {
+  background: #f1efea;
+  color: var(--slate-1);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 1.125rem 1.25rem 1.25rem;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 0.75rem;
+}
+.top h2 {
+  font-size: 0.9375rem;
+  letter-spacing: -0.008em;
+  line-height: 1.4;
+}
+.top p {
+  color: var(--ink-soft);
+  font-size: var(--t-small);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.grid[data-even] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid[data-three] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.stack {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+.switch {
+  display: flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #f1efea;
+}
+.switch button,
+.switch a {
+  display: grid;
+  place-content: center;
+  min-height: 28px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.switch :is([aria-pressed='true'], [aria-current='page']) {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(23 22 27 / 0.06);
+  color: var(--ink);
+}
+.scroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-small);
+}
+.table :is(th, td) {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  font-weight: var(--regular);
+  text-align: left;
+  vertical-align: middle;
+}
+.table thead th {
+  background: var(--sunk);
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.table [data-num] {
+  text-align: right;
+  white-space: nowrap;
+}
+.table [data-loss='true'] {
+  color: var(--bad-ink);
+}
+.table [data-none='true'] {
+  color: var(--ink-soft);
+}
+.table tr[data-total] :is(th, td) {
+  background: var(--sunk);
+  font-weight: var(--bold);
+}
+.table tr:last-child > * {
+  border-bottom: 0;
+}
+.note {
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.rows {
+  display: grid;
+  gap: 8px;
+}
+.rows li > :is(a, div) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 52px;
+  padding: 8px 12px 8px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--edge, var(--accent));
+  border-radius: 9px;
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: var(--t-small);
+  text-decoration: none;
+}
+.rows a:hover {
+  border-color: var(--accent-line);
+  border-left-color: var(--edge, var(--accent));
+  background: var(--accent-tint);
+}
+.rows strong {
+  display: block;
+}
+.rows small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.rows [data-tone='warn'] {
+  --edge: var(--warn);
+}
+.rows [data-tone='bad'] {
+  --edge: var(--bad);
+}
+.rows [data-tone='slate'] {
+  --edge: var(--slate-1);
+}
+.more {
+  width: fit-content;
+  margin-top: auto;
+  padding-top: 10px;
+  color: var(--accent-dark);
+  font-size: var(--t-small);
+  font-weight: 500;
+  text-decoration: none;
+}
+.more:hover {
+  text-decoration: underline;
+}
+@container page (max-width: 1080px) {
+  .grid,
+  .grid[data-three] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Five cards: three above two, with no empty corner. */
+  .kpis[data-count='5'] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .kpis[data-count='5'] > * {
+    grid-column: span 2;
+  }
+  .kpis[data-count='5'] > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+@container page (max-width: 860px) {
+  .grid[data-even] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container page (max-width: 719px) {
+  .kpis,
+  .kpis[data-count='5'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    padding: 0.75rem;
+  }
+  .kpi strong {
+    font-size: 1.125rem;
+  }
+  .kpis[data-count='5'] > :nth-child(n) {
+    grid-column: auto;
+  }
+  .kpis[data-count] > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .panel {
+    padding: 1rem;
+  }
+  .table :is(th, td) {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 999px) {
+  .switch :is(button, a) {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+  .more {
+    padding: 12px 0 4px;
+  }
+}

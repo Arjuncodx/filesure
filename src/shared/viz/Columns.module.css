@@ -23,14 +23,14 @@
 .stage {
   position: relative;
   margin: 26px 12% 0;
-  border-bottom: 2px solid var(--violet-mid);
+  border-bottom: 1px solid var(--line-strong);
 }
 .stage[data-missing='true'] {
   display: grid;
   place-content: center;
-  border: 2px dashed var(--violet);
-  border-radius: 8px;
-  color: var(--violet-deep);
+  border: 1px dashed var(--slate-3);
+  border-radius: 6px;
+  color: var(--ink-soft);
   font-weight: var(--bold);
 }
 .window {
@@ -50,7 +50,7 @@
   position: absolute;
   bottom: calc(100% + 5px);
   left: 50%;
-  font: var(--bold) 1rem / 1.2 var(--head);
+  font: var(--bold) 0.875rem / 1.2 var(--head);
   white-space: nowrap;
   transform: translateX(-50%);
 }

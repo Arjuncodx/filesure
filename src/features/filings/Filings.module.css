@@ -9,24 +9,24 @@
   align-items: center;
   gap: 10px;
   max-width: 34rem;
-  min-height: 50px;
+  min-height: 42px;
   padding: 0 var(--s4);
-  border: 1.5px solid var(--violet-mid);
+  border: 1px solid var(--accent-line);
   border-radius: var(--radius-sm);
   background: var(--surface);
 }
 .search:focus-within {
-  border-color: var(--violet);
-  outline: 2px solid var(--violet-mid);
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-line);
 }
 .search svg {
   flex: none;
-  color: var(--violet);
+  color: var(--accent);
 }
 .search input {
   flex: 1;
   min-width: 0;
-  height: 46px;
+  height: 40px;
   border: 0;
   outline: 0;
   background: none;
@@ -38,8 +38,8 @@
 .switch {
   display: flex;
   padding: 4px;
-  border-radius: 12px;
-  background: var(--violet-pale);
+  border-radius: 10px;
+  background: #f1efea;
 }
 .switch button {
   min-height: 44px;
@@ -47,13 +47,14 @@
   border: 0;
   border-radius: 9px;
   background: none;
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-size: var(--t-small);
   font-weight: var(--bold);
 }
 .switch [aria-pressed='true'] {
-  background: var(--violet);
-  color: #fff;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(23 22 27 / 0.1);
+  color: var(--ink);
 }
 .filters {
   display: flex;
@@ -64,19 +65,19 @@
 .filters button {
   min-height: 44px;
   padding: 0 14px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: 22px;
   background: var(--surface);
   font-size: var(--t-small);
   white-space: nowrap;
 }
 .filters button:hover {
-  border-color: var(--violet-mid);
+  border-color: var(--accent-line);
 }
 .filters [aria-pressed='true'] {
-  border-color: var(--violet);
-  background: var(--violet);
-  color: #fff;
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--accent-dark);
 }
 .filters span {
   margin-left: 4px;
@@ -105,7 +106,7 @@
   top: 12px;
   bottom: -12px;
   left: 5.6rem;
-  border-left: 3px solid var(--violet-pale);
+  border-left: 2px solid var(--accent-sand);
   content: '';
 }
 .timeline > li:last-child::before {
@@ -119,7 +120,7 @@
   height: 17px;
   border: 3px solid var(--ground);
   border-radius: 50%;
-  background: var(--violet);
+  background: var(--accent);
   content: '';
 }
 .timeline ul {
@@ -140,7 +141,7 @@
   font-size: var(--t-label);
 }
 .top span:first-child {
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-weight: var(--bold);
 }
 .card dl {
@@ -153,7 +154,7 @@
   font-size: var(--t-label);
 }
 .card dd {
-  font: var(--bold) 1.375rem / 1.2 var(--head);
+  font: var(--bold) 1.0625rem / 1.2 var(--head);
 }
 .card dd[data-loss='true'],
 .tableBox td[data-loss='true'] {

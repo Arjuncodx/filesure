@@ -15,6 +15,8 @@ export interface Moment {
   text: string
   filed: string | null
   dateInDoubt: boolean
+  filingId: string | null
+  form: string
 }
 
 export interface Chapter {
@@ -64,35 +66,35 @@ function titleOf(record: YearRecord, years: YearRecord[]): string {
   const isLatest = years.filter((item) => item.revenue).at(-1) === record
   const isBiggest = earlier.every((item) => (item.revenue?.inr ?? 0) < (revenue?.inr ?? 0))
   if (isLatest && isBiggest) return 'The biggest year yet'
-  if (change.ratio >= 1) return change.ratio < 1.1 ? 'Sales doubled' : 'Sales more than doubled'
-  if (change.ratio >= 0.25) return 'A big jump in sales'
+  if (change.ratio >= 1) return change.ratio < 1.1 ? 'Revenue doubled' : 'Revenue more than doubled'
+  if (change.ratio >= 0.25) return 'A big jump in revenue'
   if (change.ratio > 0.01) return 'Steady growth'
-  return change.ratio < -0.01 ? 'Sales slipped' : 'Sales held level'
+  return change.ratio < -0.01 ? 'Revenue slipped' : 'Revenue held level'
 }
 
 function sentencesOf(record: YearRecord, years: YearRecord[]): string[] {
   const { revenue, profit, unitSuspicion } = record
-  if (record.status === 'missing') return ['There are no accounts for this year in the data, so sales and profit are not reported.', 'We left a gap. We did not guess.']
+  if (record.status === 'missing') return ['There are no accounts for this year in the data, so revenue and profit are not reported.', 'We left a gap. We did not guess.']
   if (unitSuspicion && revenue) {
     return [
-      `Sales were filed as ${formatMoney(revenue.inr)}, about ${Math.round(unitSuspicion.timesOff)} times ${unitSuspicion.revenueIfLikely > revenue.inr ? 'smaller' : 'larger'} than nearby years.`,
+      `Revenue was filed as ${formatMoney(revenue.inr)}, about ${Math.round(unitSuspicion.timesOff)} times ${unitSuspicion.revenueIfLikely > revenue.inr ? 'smaller' : 'larger'} than nearby years.`,
       'We kept the figure as filed and left it out of all growth figures.',
     ]
   }
   const lines = [
     revenue && profit
       ? profit.inr < 0
-        ? `Sales were ${formatMoney(revenue.inr)}, but costs were ${formatMoney(Math.abs(profit.inr))} higher.`
-        : `Sales were ${formatMoney(revenue.inr)}, and ${formatMoney(profit.inr)} was left as profit.`
+        ? `Revenue was ${formatMoney(revenue.inr)}, but costs were ${formatMoney(Math.abs(profit.inr))} higher.`
+        : `Revenue was ${formatMoney(revenue.inr)}, and ${formatMoney(profit.inr)} was left as profit.`
       : revenue
-        ? `Sales were ${formatMoney(revenue.inr)}. Profit is not reported.`
-        : 'Sales are not reported.',
+        ? `Revenue was ${formatMoney(revenue.inr)}. Profit is not reported.`
+        : 'Revenue is not reported.',
   ]
   const comparison = compareWithLastReliableYear(years, record.year, 'revenue')
   if (record.startedOn) lines.push(`It was a short year: the company only began on ${formatDate(record.startedOn)}.`)
   else if (comparison?.from && comparison.change.kind === 'percent' && comparison.change.direction !== 'flat') {
     const { ratio } = comparison.change
-    lines.push(`Sales were ${formatPercent(Math.abs(ratio))} ${ratio > 0 ? 'higher' : 'lower'} than in ${shortYear(comparison.from)}.`)
+    lines.push(`Revenue was ${formatPercent(Math.abs(ratio))} ${ratio > 0 ? 'higher' : 'lower'} than in ${shortYear(comparison.from)}.`)
   }
   return lines
 }
@@ -108,10 +110,10 @@ export function buildChapters({ company, story }: Analysis): Chapter[] {
       label: shortYear(label),
       title: record ? titleOf(record, company.years) : 'Other filings',
       tone,
-      figure: loss !== null ? { label: 'Loss', inr: Math.abs(loss) } : record?.revenue ? { label: 'Sales', inr: record.revenue.inr } : null,
+      figure: loss !== null ? { label: 'Loss', inr: Math.abs(loss) } : record?.revenue ? { label: 'Revenue', inr: record.revenue.inr } : null,
       sentences: record ? sentencesOf(record, company.years) : ['No accounts for this year are in the data.'],
       possible: doubt
-        ? `The amounts may be in ${doubt.likelyUnit}. Sales would then be ${formatMoney(doubt.revenueIfLikely)}${doubt.profitIfLikely === null ? '' : `, with ${doubt.profitIfLikely < 0 ? 'a loss' : 'profit'} of ${formatMoney(Math.abs(doubt.profitIfLikely))}`}.`
+        ? `The amounts may be in ${doubt.likelyUnit}. Revenue would then be ${formatMoney(doubt.revenueIfLikely)}${doubt.profitIfLikely === null ? '' : `, with ${doubt.profitIfLikely < 0 ? 'a loss' : 'profit'} of ${formatMoney(Math.abs(doubt.profitIfLikely))}`}.`
         : null,
       margin: record ? marginOf(record) : null,
       record,
@@ -123,6 +125,8 @@ export function buildChapters({ company, story }: Analysis): Chapter[] {
           text: momentText(event),
           filed: event.filing.filed.iso,
           dateInDoubt: doubtful.has(event.filing),
+          filingId: event.filing.id,
+          form: event.filing.form,
         })),
     }
   })

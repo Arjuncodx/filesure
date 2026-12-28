@@ -1,0 +1,135 @@
+.frame {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.fill {
+  position: absolute;
+  inset: 0;
+}
+.frame svg {
+  overflow: visible;
+}
+.frame :global(.recharts-surface):focus {
+  outline: none;
+}
+.hover {
+  min-width: 11rem;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font-size: var(--t-small);
+}
+.hover p {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.hover dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 3px;
+}
+.hover dd {
+  font-weight: var(--bold);
+  white-space: nowrap;
+}
+.hover small {
+  display: block;
+  max-width: 14rem;
+  margin-top: 5px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.year {
+  cursor: pointer;
+  outline: none;
+}
+.year .hit {
+  fill: transparent;
+}
+.year:hover .hit {
+  fill: rgb(23 22 27 / 0.035);
+}
+.year:focus-visible .hit {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.value {
+  fill: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.value[data-now='true'] {
+  font-size: 14px;
+}
+.value[data-loss='true'] {
+  fill: var(--bad-ink);
+}
+.value[data-doubt='true'] {
+  fill: var(--warn-ink);
+}
+.gap {
+  fill: none;
+  stroke: var(--slate-3);
+  stroke-dasharray: 4 3;
+}
+.gapText {
+  fill: var(--ink-soft);
+  font-size: 12px;
+  text-anchor: middle;
+}
+.pair {
+  display: grid;
+  gap: 10px;
+}
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 1.125rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.caption span::before {
+  display: inline-block;
+  width: 16px;
+  margin-right: 7px;
+  border-top: 2.5px solid var(--key);
+  vertical-align: middle;
+  content: '';
+}
+.caption [data-dash]::before {
+  border-top-style: dashed;
+}
+.caption [data-block]::before {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--key);
+}
+.middle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  pointer-events: none;
+}
+.middle strong {
+  font-size: 1.0625rem;
+  font-weight: var(--heavy);
+}
+.middle span {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}

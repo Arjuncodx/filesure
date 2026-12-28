@@ -4,7 +4,7 @@
 .sources summary {
   width: fit-content;
   padding: var(--s2) 0;
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-weight: var(--regular);
 }
 .sources li {

@@ -1,0 +1,111 @@
+.hero {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  margin-bottom: 1rem;
+  padding: 1.125rem 0;
+  border-top: 4px solid var(--accent);
+}
+.hero > section {
+  padding: 0 1.5rem;
+  border-left: 1px solid var(--line);
+}
+.hero > section:first-child {
+  border: 0;
+}
+.score {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 1.25rem;
+}
+.score h2 {
+  justify-self: start;
+  font-size: 0.9375rem;
+}
+.score > div {
+  position: relative;
+  align-self: center;
+}
+.score > div p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+}
+.score svg {
+  display: block;
+}
+.score strong {
+  font-size: 1.875rem;
+  font-weight: var(--heavy);
+  line-height: 1.1;
+}
+.score span,
+.score small {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.score small {
+  text-align: center;
+}
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+  padding: 5px 5px 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+}
+.ask:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-line);
+}
+.ask svg {
+  flex: none;
+}
+.ask input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+.ask input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.ask button:disabled {
+  opacity: 1;
+  border-color: var(--line);
+  background: #f1efea;
+  color: var(--ink-soft);
+  cursor: default;
+}
+.card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--sunk);
+  font-size: var(--t-small);
+}
+.card h3 {
+  font-size: var(--t-body);
+}
+@container page (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .hero > section {
+    padding: 1.25rem 1rem 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}

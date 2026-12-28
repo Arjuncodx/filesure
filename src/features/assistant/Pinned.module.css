@@ -4,7 +4,7 @@
   gap: var(--s4);
 }
 .list li {
-  padding: var(--s5);
+  padding: var(--s4) var(--s5);
 }
 .top {
   display: flex;
@@ -23,11 +23,11 @@
   background: none;
 }
 .top button:hover {
-  background: var(--violet-pale);
+  background: var(--accent-tint);
 }
 .kind {
   margin-bottom: var(--s2);
-  color: var(--violet-deep);
+  color: var(--accent-dark);
   font-size: var(--t-label);
   font-weight: var(--bold);
 }

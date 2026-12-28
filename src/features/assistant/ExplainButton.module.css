@@ -1,24 +1,23 @@
 .explain {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  width: fit-content;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--violet-deep);
-  font-size: var(--t-small);
-  font-weight: var(--bold);
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 500;
   white-space: nowrap;
 }
 .explain:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }
-.explain[data-dark='true'] {
-  color: #fff;
-}
-.explain[data-dark='true']:focus-visible {
-  outline-color: #fff;
+@media (max-width: 999px) {
+  .explain {
+    min-height: 44px;
+  }
 }

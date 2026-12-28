@@ -64,8 +64,8 @@ function describe(issue: QualityIssue, { company }: Analysis): Words | null {
       item.revenue ? [{ label: shortYear(item.label), inr: item.revenue.inr, ifLikely: item === record ? doubt.revenueIfLikely : null }] : [],
     )
     return {
-      title: `${label} sales look far too ${small ? 'small' : 'big'}`,
-      short: `${label} sales look wrong`,
+      title: `${label} revenue looks far too ${small ? 'small' : 'big'}`,
+      short: `${label} revenue looks wrong`,
       meaning: `${formatMoney(record.revenue.inr)} is about ${Math.round(doubt.timesOff)} times ${small ? 'less' : 'more'} than nearby years.`,
       done: 'We kept the figure as filed and left it out of all growth figures.',
       picture: { kind: 'unit', bars: near, unit: doubt.likelyUnit },
@@ -99,7 +99,7 @@ function describe(issue: QualityIssue, { company }: Analysis): Words | null {
     const rows = [
       { name: 'Number', first: other.id ?? 'None', second: group.kept.id ?? 'None' },
       { name: 'Filed on', first: other.filed.original ?? 'Not reported', second: group.kept.filed.original ?? 'Not reported' },
-      { name: 'Sales', first: show(other, 'revenue'), second: show(group.kept, 'revenue') },
+      { name: 'Revenue', first: show(other, 'revenue'), second: show(group.kept, 'revenue') },
       { name: 'Profit', first: show(other, 'profit'), second: show(group.kept, 'profit') },
     ]
     return {
@@ -115,7 +115,7 @@ function describe(issue: QualityIssue, { company }: Analysis): Words | null {
     const now = record.filing
     const rows = (['revenue', 'profit'] as const).flatMap((field) => {
       const [was, is] = [before?.[field], now[field]]
-      return was && is ? [{ name: field === 'revenue' ? 'Sales' : 'Profit', before: was.inr, after: is.inr }] : []
+      return was && is ? [{ name: field === 'revenue' ? 'Revenue' : 'Profit', before: was.inr, after: is.inr }] : []
     })
     return {
       title: now.revised ? `The ${label} accounts were corrected later` : `${label} has two sets of accounts`,
@@ -170,7 +170,7 @@ function listFindings(analysis: Analysis): Finding[] {
       details: plainWords(issue.explanation),
       possible:
         issue.check === 'units' && doubt
-          ? `The amounts may be in ${doubt.likelyUnit}. Sales would then be ${formatMoney(doubt.revenueIfLikely)}, close to nearby years.`
+          ? `The amounts may be in ${doubt.likelyUnit}. Revenue would then be ${formatMoney(doubt.revenueIfLikely)}, close to nearby years.`
           : issue.possible && plainWords(issue.possible),
       picture: null,
       sources: issue.sources,

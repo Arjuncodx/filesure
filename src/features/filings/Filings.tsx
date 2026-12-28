@@ -1,6 +1,8 @@
 import { Search } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import type { Analysis } from '../../data/analyze'
+import { shortUnits } from '../../data/format'
 import { buildFilingList, type FilingEntry } from '../../narrative/filingList'
 import { Prose } from '../../shared/ui/Prose'
 import styles from './Filings.module.css'
@@ -30,7 +32,7 @@ function Card({ entry }: { entry: FilingEntry }) {
           {entry.figures.map((figure) => (
             <div key={figure.name}>
               <dt>{figure.name}</dt>
-              <dd data-loss={figure.loss}>{figure.text}</dd>
+              <dd data-loss={figure.loss}>{shortUnits(figure.text)}</dd>
             </div>
           ))}
         </dl>
@@ -41,7 +43,7 @@ function Card({ entry }: { entry: FilingEntry }) {
         </p>
       )}
       <p className={styles.meaning}>
-        <span>{entry.meaning}</span> <span>{entry.id ?? 'No number'}</span>
+        <span>{entry.meaning}</span> <span className="mono">{entry.id ?? 'No number'}</span>
       </p>
     </li>
   )
@@ -56,24 +58,24 @@ function FilingTable({ entries }: { entries: FilingEntry[] }) {
             <th scope="col">Filed on</th>
             <th scope="col">Kind</th>
             <th scope="col">What it says</th>
-            <th scope="col">Sales</th>
+            <th scope="col">Revenue</th>
             <th scope="col">Profit</th>
             <th scope="col">Number</th>
           </tr>
         </thead>
         <tbody>
           {entries.map((entry) => {
-            const [sales, profit] = [entry.figures.find((item) => item.name === 'Sales'), entry.figures.find((item) => item.name !== 'Sales')]
+            const [revenue, profit] = [entry.figures.find((item) => item.name === 'Revenue'), entry.figures.find((item) => item.name !== 'Revenue')]
             return (
               <tr key={entry.key}>
                 <td>{entry.date}</td>
                 <td>{entry.form}</td>
                 <td>
-                  {entry.what} <Notes entry={entry} />
+                  <Prose>{entry.what}</Prose> <Notes entry={entry} />
                 </td>
-                <td>{sales?.text}</td>
-                <td data-loss={profit?.loss}>{profit && (profit.loss ? `−${profit.text}` : profit.text)}</td>
-                <td>{entry.id ?? 'None'}</td>
+                <td>{revenue && shortUnits(revenue.text)}</td>
+                <td data-loss={profit?.loss}>{profit && `${profit.loss ? '−' : ''}${shortUnits(profit.text)}`}</td>
+                <td className="mono">{entry.id ?? 'None'}</td>
               </tr>
             )
           })}
@@ -84,9 +86,10 @@ function FilingTable({ entries }: { entries: FilingEntry[] }) {
 }
 
 export function Filings({ analysis }: { analysis: Analysis }) {
+  const [params] = useSearchParams()
   const all = useMemo(() => buildFilingList(analysis), [analysis])
   const forms = useMemo(() => [...new Set(all.map((entry) => entry.form))].map((form) => ({ form, count: all.filter((entry) => entry.form === form).length })).sort((a, b) => b.count - a.count), [all])
-  const [text, setText] = useState('')
+  const [text, setText] = useState(params.get('q') ?? '')
   const [form, setForm] = useState<string | null>(null)
   const [flagged, setFlagged] = useState(false)
   const [asTable, setAsTable] = useState(false)
