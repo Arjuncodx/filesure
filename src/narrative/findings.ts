@@ -30,7 +30,7 @@ export interface Finding {
   sources: SourceRef[]
 }
 
-type Words = Pick<Finding, 'title' | 'short' | 'meaning' | 'done'> & Partial<Pick<Finding, 'action' | 'picture'>>
+type Words = Pick<Finding, 'title' | 'short' | 'meaning' | 'done'> & Partial<Pick<Finding, 'action' | 'picture' | 'possible'>>
 
 const filingAt = (filings: Filing[], source: SourceRef | undefined) => filings.find((filing) => source?.path.startsWith(`${filing.path}.`))
 
@@ -81,6 +81,7 @@ function describe(issue: QualityIssue, { company }: Analysis): Words | null {
       short: 'Loan dates don’t add up',
       meaning: 'One of the two dates must be wrong, so we can’t say if the loan is closed.',
       done: 'We kept both dates as filed.',
+      possible: from && to ? `The paid-back date is wrong. This filing’s number, ${repaid.id ?? ''}, fits ${spanWords([from, to])}.` : null,
       picture: {
         kind: 'loan',
         amount: typeof loan.raw.amount_inr === 'number' ? formatMoney(loan.raw.amount_inr) : null,

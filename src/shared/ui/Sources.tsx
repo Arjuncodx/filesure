@@ -10,11 +10,11 @@ const FIELDS: Record<string, string> = {
 }
 
 /** The filed values behind a statement, exactly as they appear in the file. */
-export function Sources({ sources }: { sources: SourceRef[] }) {
+export function Sources({ sources, label = 'See details' }: { sources: SourceRef[]; label?: string }) {
   if (sources.length === 0) return null
   return (
     <details className={`details ${styles.sources}`}>
-      <summary>See details</summary>
+      <summary>{label}</summary>
       <ul>
         {sources.map((source, index) => (
           <li key={`${source.path}-${index}`}>

@@ -194,3 +194,9 @@ summary {
     animation-delay: 0s !important;
   }
 }
+.lead {
+  max-width: 48rem;
+  text-wrap: pretty;
+  margin: -0.75rem 0 var(--s6);
+  color: var(--ink-soft);
+}

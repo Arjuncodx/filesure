@@ -1,39 +1,13 @@
 import { Check, Minus } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { THRESHOLDS } from '../../config/thresholds'
-import type { QualityCheck, QualityIssue, Severity } from '../../data/types'
+import type { Analysis } from '../../data/analyze'
+import { buildFindings, type Finding } from '../../narrative/findings'
+import { plainWords } from '../../narrative/plain'
 import { Prose } from '../../shared/ui/Prose'
 import { Sources } from '../../shared/ui/Sources'
+import { ProblemPicture } from './pictures'
 import styles from './Problems.module.css'
-
-const SEVERITY: Record<Severity, string> = { high: 'Serious', medium: 'Worth knowing', low: 'Minor' }
-
-function Details({ issue }: { issue: QualityIssue }) {
-  return (
-    <>
-      <dl className={styles.parts}>
-        <div>
-          <dt>What the filings say</dt>
-          <dd><Prose>{issue.explanation}</Prose></dd>
-        </div>
-        <div>
-          <dt>How we handled it</dt>
-          <dd><Prose>{issue.handled}</Prose></dd>
-        </div>
-        <div>
-          <dt>What you can do</dt>
-          <dd><Prose>{issue.action}</Prose></dd>
-        </div>
-      </dl>
-      {issue.possible && (
-        <p className={styles.possible}>
-          <strong>Possible explanation:</strong> <Prose>{issue.possible}</Prose>
-        </p>
-      )}
-      <Sources sources={issue.sources} />
-    </>
-  )
-}
 
 /** Shows a limited number of items, with a button for the rest. */
 function useLimited<Item>(items: Item[]) {
@@ -48,66 +22,115 @@ function useLimited<Item>(items: Item[]) {
   return { shown, more }
 }
 
-export function Problems({ issues, checks }: { issues: QualityIssue[]; checks: QualityCheck[] }) {
-  const main = useLimited(issues.filter((issue) => issue.severity !== 'low'))
-  const minor = useLimited(issues.filter((issue) => issue.severity === 'low'))
+function Possible({ text }: { text: string }) {
+  return (
+    <p className="possible">
+      <strong>Possible explanation:</strong> <Prose>{text}</Prose>
+    </p>
+  )
+}
+
+function Answers({ finding }: { finding: Finding }) {
+  return (
+    <dl className={styles.answers}>
+      <div>
+        <dt>What we did</dt>
+        <dd><Prose>{finding.done}</Prose></dd>
+      </div>
+      <div>
+        <dt>What you can do</dt>
+        <dd><Prose>{finding.action}</Prose></dd>
+      </div>
+    </dl>
+  )
+}
+
+function Serious({ finding }: { finding: Finding }) {
+  return (
+    <li id={finding.id} className={`card ${styles.problem}`} data-drawn={finding.picture !== null}>
+      {finding.picture && (
+        <div className={styles.picture}>
+          <ProblemPicture picture={finding.picture} />
+        </div>
+      )}
+      <div className={styles.words}>
+        <h2><Prose>{finding.title}</Prose></h2>
+        <p><Prose>{finding.meaning}</Prose></p>
+        <Answers finding={finding} />
+        {finding.possible && <Possible text={finding.possible} />}
+        <Sources sources={finding.sources} />
+      </div>
+    </li>
+  )
+}
+
+export function Problems({ analysis }: { analysis: Analysis }) {
+  const { checks } = analysis
+  const findings = useMemo(() => buildFindings(analysis), [analysis])
+  const serious = findings.filter((finding) => finding.serious)
+  const main = useLimited(serious)
+  const minor = useLimited(findings.filter((finding) => !finding.serious))
   const passed = checks.filter((check) => check.status === 'passed')
   const impossible = checks.filter((check) => check.status === 'not-possible')
+  const count = serious.length
 
   return (
-    <section id="problems" className={styles.section} aria-labelledby="problems-title">
-      <h2 id="problems-title">Problems in the data, and how we handled them</h2>
+    <>
+      <h1 className="title">
+        {count === 0 ? 'Nothing in the filings looks wrong' : `${count} ${count === 1 ? 'thing in the filings needs' : 'things in the filings need'} a second look`}
+      </h1>
+      <p className="lead">We never change what was filed. We show you the problem and what we did about it.</p>
+
       {main.shown.length > 0 && (
-        <ul className={styles.main}>
-          {main.shown.map((issue) => (
-            <li key={issue.id} id={issue.id} data-severity={issue.severity}>
-              <h3>
-                <span>
-                  <Prose>{issue.title}</Prose>
-                </span>
-                <span className={styles.severity}>{SEVERITY[issue.severity]}</span>
-              </h3>
-              <Details issue={issue} />
-            </li>
+        <ul className={styles.list}>
+          {main.shown.map((finding) => (
+            <Serious key={finding.id} finding={finding} />
           ))}
         </ul>
       )}
       {main.more}
 
       {minor.shown.length > 0 && (
-        <div className={styles.minor}>
-          <h3>Smaller notes</h3>
-          {minor.shown.map((issue) => (
-            <details key={issue.id} id={issue.id}>
-              <summary>{issue.title}</summary>
-              <Details issue={issue} />
-            </details>
-          ))}
+        <section className="section" aria-labelledby="minor">
+          <h2 id="minor">Smaller things to know</h2>
+          <div className={styles.minor}>
+            {minor.shown.map((finding) => (
+              <details key={finding.id} id={finding.id}>
+                <summary><Prose>{finding.title}</Prose></summary>
+                <p><Prose>{finding.meaning}</Prose></p>
+                <Answers finding={finding} />
+                {finding.possible && <Possible text={finding.possible} />}
+                <Sources sources={finding.sources} />
+              </details>
+            ))}
+          </div>
           {minor.more}
-        </div>
+        </section>
       )}
 
-      <div className={styles.checks}>
-        <h3>Also checked</h3>
-        <ul>
+      <section className="section" aria-labelledby="checked">
+        <h2 id="checked">What we also checked</h2>
+        <ul className={styles.checks}>
           {passed.map((check) => (
             <li key={check.id}>
-              <Check size={18} aria-hidden />
+              <Check size={20} strokeWidth={2.6} aria-hidden />
               <span>
-                <strong>{check.title}.</strong> Passed. {check.detail}
+                <strong>{plainWords(check.title)}</strong>
+                {plainWords(check.detail)}
               </span>
             </li>
           ))}
           {impossible.map((check) => (
             <li key={check.id} data-status="not-possible">
-              <Minus size={18} aria-hidden />
+              <Minus size={20} strokeWidth={2.6} aria-hidden />
               <span>
-                <strong>{check.title}.</strong> {check.detail}
+                <strong>{plainWords(check.title)}</strong>
+                {plainWords(check.detail)}
               </span>
             </li>
           ))}
         </ul>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }

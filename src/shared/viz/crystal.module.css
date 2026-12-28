@@ -10,6 +10,7 @@
 .row::before,
 .row::after {
   position: absolute;
+  background-repeat: no-repeat;
   background-size: 100% 100%;
   content: '';
 }

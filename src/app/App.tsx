@@ -40,8 +40,8 @@ export function App() {
     <Shell>
       <Routes>
         <Route path="/" element={<WithCompany>{(analysis) => <Overview key={analysis.company.name} analysis={analysis} />}</WithCompany>} />
-        <Route path="/story" element={<WithCompany>{(analysis) => <YearStory story={analysis.story} />}</WithCompany>} />
-        <Route path="/problems" element={<WithCompany>{(analysis) => <Problems issues={analysis.issues} checks={analysis.checks} />}</WithCompany>} />
+        <Route path="/story" element={<WithCompany>{(analysis) => <YearStory analysis={analysis} />}</WithCompany>} />
+        <Route path="/problems" element={<WithCompany>{(analysis) => <Problems analysis={analysis} />}</WithCompany>} />
         <Route
           path="*"
           element={
