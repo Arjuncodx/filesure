@@ -1,0 +1,30 @@
+.sources {
+  font-size: var(--text-sm);
+}
+.sources summary {
+  width: fit-content;
+  padding: var(--s2) 0;
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.sources li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, auto) minmax(0, 1fr);
+  gap: var(--s4);
+  padding: var(--s1) 0;
+  color: var(--ink-soft);
+}
+.sources strong {
+  color: var(--ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 599px) {
+  .sources li {
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0 var(--s3);
+  }
+  .sources li span:last-child {
+    grid-column: 2;
+  }
+}

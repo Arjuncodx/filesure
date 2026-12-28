@@ -1,0 +1,45 @@
+.wrapper {
+  position: relative;
+  display: inline-block;
+}
+.value {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted var(--accent) 1.5px;
+  text-underline-offset: 0.22em;
+}
+.value:hover {
+  text-decoration-style: solid;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + var(--s2));
+  z-index: 5;
+  width: min(18rem, calc(100vw - 1.5rem));
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-float);
+  font: 400 var(--text-sm) / 1.4 var(--sans);
+  letter-spacing: 0;
+}
+.panel dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s1) 0;
+}
+.panel dt {
+  flex: none;
+  color: var(--ink-soft);
+}
+.panel dd {
+  font-weight: 500;
+  text-align: right;
+}

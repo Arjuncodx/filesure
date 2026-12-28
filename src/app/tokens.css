@@ -1,0 +1,50 @@
+:root {
+  /* Colour */
+  --ground: #f1f5f7;
+  --surface: #ffffff;
+  --surface-sunk: #f7f9fa;
+  --ink: #15232c;
+  --ink-soft: #4a5b66;
+  --line: #d6dfe4;
+  --accent: #00739b;
+  --accent-ink: #005a7a;
+  --accent-wash: #e3f1f6;
+  --nav: #123440;
+  --nav-ink: #ffffff;
+  --nav-soft: #b9ced6;
+  --nav-raised: #1f4a59;
+  --good: #1a7340;
+  --bad: #b3261e;
+  --bad-wash: #fbeceb;
+  --warn: #c27a00;
+  --warn-ink: #7a4a00;
+  --warn-wash: #fdf2da;
+  --glass: rgb(255 255 255 / 0.86);
+
+  /* Type */
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-lead: clamp(1.375rem, 1.1rem + 1.05vw, 1.875rem);
+  --text-figure: clamp(1.75rem, 1.4rem + 1.1vw, 2.25rem);
+
+  /* Space */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+
+  /* Shape, depth and motion */
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --shadow-float: 0 12px 32px rgb(18 52 64 / 0.2);
+  --quick: 160ms;
+}
