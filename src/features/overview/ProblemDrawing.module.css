@@ -1,0 +1,35 @@
+.drawing {
+  flex: none;
+  width: 72px;
+  height: 40px;
+}
+.solid {
+  fill: var(--blue);
+}
+.pale {
+  fill: #bfd0fb;
+}
+.warn {
+  fill: var(--warn);
+}
+.gap {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.8;
+}
+.line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.cut {
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.dot {
+  fill: var(--ink);
+}

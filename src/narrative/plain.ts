@@ -1,7 +1,7 @@
-import type { Analysis } from '../../data/analyze'
-import { compareWithLastReliableYear, marginOf } from '../../data/derive'
-import { formatPercent } from '../../data/format'
-import type { YearRecord } from '../../data/types'
+import type { Analysis } from '../data/analyze'
+import { compareWithLastReliableYear, marginOf } from '../data/derive'
+import { formatPercent } from '../data/format'
+import type { YearRecord } from '../data/types'
 
 /** Everyday wording for the first screen, built from the same tested comparisons as the rest of the app. */
 

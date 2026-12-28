@@ -1,36 +1,45 @@
 :root {
   /* Colour */
-  --ground: #f1f5f7;
+  --ground: #f6f8fb;
   --surface: #ffffff;
-  --surface-sunk: #f7f9fa;
-  --ink: #15232c;
-  --ink-soft: #4a5b66;
-  --line: #d6dfe4;
-  --accent: #00739b;
-  --accent-ink: #005a7a;
-  --accent-wash: #e3f1f6;
-  --nav: #123440;
-  --nav-ink: #ffffff;
-  --nav-soft: #b9ced6;
-  --nav-raised: #1f4a59;
-  --good: #1a7340;
-  --bad: #b3261e;
-  --bad-wash: #fbeceb;
-  --warn: #c27a00;
-  --warn-ink: #7a4a00;
-  --warn-wash: #fdf2da;
-  --glass: rgb(255 255 255 / 0.86);
+  --surface-sunk: #eef2f8;
+  --ink: #0b1b2b;
+  --ink-soft: #4b5b6e;
+  --line: #dde4ee;
+  --navy: #0b1b2b;
+  --navy-raised: #15293f;
+  --navy-line: #2a4058;
+  --navy-soft: #a9b9cc;
+  --blue: #1f4fd8;
+  --blue-light: #86a5ff;
+  --blue-deep: #143694;
+  --accent: var(--blue);
+  --accent-ink: #1a43ba;
+  --accent-wash: #e6edfd;
+  /* Fills use the brand value; small text uses the -ink version, which passes AA. */
+  --good: #0b8f6f;
+  --good-ink: #08745a;
+  --good-light: #4fd6b1;
+  --bad: #d9432f;
+  --bad-ink: #b83321;
+  --bad-light: #ff9c8c;
+  --bad-wash: #fdecea;
+  --warn: #f2a93b;
+  --warn-ink: #7a4b00;
+  --warn-wash: #fdf1dc;
+  --glass: rgb(255 255 255 / 0.82);
 
   /* Type */
-  --sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  --head: 'Schibsted Grotesk Variable', 'Schibsted fallback', system-ui, sans-serif;
+  --sans: 'Figtree Variable', 'Figtree fallback', system-ui, sans-serif;
+  --serif: var(--head);
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.1875rem;
-  --text-xl: 1.5rem;
+  --text-xl: 1.75rem;
   --text-lead: clamp(1.375rem, 1.1rem + 1.05vw, 1.875rem);
-  --text-figure: clamp(1.75rem, 1.4rem + 1.1vw, 2.25rem);
+  --text-display: clamp(2.125rem, 1.2rem + 2.9vw, 3.625rem);
 
   /* Space */
   --s1: 0.25rem;
@@ -40,11 +49,17 @@
   --s5: 1.5rem;
   --s6: 2rem;
   --s7: 3rem;
-  --s8: 4.5rem;
+  --s8: 5rem;
+  --gutter: clamp(1rem, 2.8vw, 2.5rem);
 
-  /* Shape, depth and motion */
-  --radius-sm: 6px;
-  --radius-lg: 14px;
-  --shadow-float: 0 12px 32px rgb(18 52 64 / 0.2);
-  --quick: 160ms;
+  /* Shape and depth */
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px rgb(11 27 43 / 0.05), 0 6px 20px -10px rgb(11 27 43 / 0.12);
+  --shadow-float: 0 24px 60px -16px rgb(11 27 43 / 0.45);
+
+  /* Motion: transform and opacity only */
+  --quick: 150ms;
+  --panel: 300ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

@@ -1,0 +1,163 @@
+.chart {
+  --deep: 11px;
+  --rise: 7px;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  height: 19.5rem;
+}
+.year {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  /* Room above the tallest block for its value. */
+  margin: 34px 7px 0 9px;
+}
+/* Cuts blocks off at the floor, following the slanted base of the side face. */
+.window {
+  position: absolute;
+  inset: calc(var(--rise) * -1) 0 0;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rise)), calc(100% - var(--deep)) 100%, 0 100%);
+}
+.block,
+.track {
+  position: absolute;
+  inset: var(--rise) 0 0;
+  transform: translateY(calc((1 - var(--sales)) * 100%));
+  transition: transform var(--panel) var(--ease);
+}
+.block {
+  animation: rise 450ms var(--ease) calc(var(--order) * 25ms) backwards;
+}
+.track {
+  inset: 0;
+  pointer-events: none;
+}
+.profit {
+  transform: translateY(calc((1 - var(--profit)) * 100%));
+}
+.front,
+.side,
+.cap {
+  position: absolute;
+  background: #2c5fee;
+}
+.front {
+  inset: 0 var(--deep) 0 0;
+  background: linear-gradient(#3b6cf5, #1f4fd8);
+}
+.side {
+  inset: calc(var(--rise) * -1) 0 0 auto;
+  width: var(--deep);
+  background: #15389c;
+  clip-path: polygon(0 var(--rise), 100% 0, 100% 100%, 0 100%);
+}
+.cap {
+  inset: calc(var(--rise) * -1) 0 auto;
+  height: var(--rise);
+  background: #9db6ff;
+  clip-path: polygon(var(--deep) 0, 100% 0, calc(100% - var(--deep)) 100%, 0 100%);
+}
+.profit .front {
+  border-top: 2px solid var(--navy);
+  background: #19b78f;
+}
+.profit .side {
+  background: #0b7a5f;
+}
+.year[data-latest='true'] .block:not(.profit) .front {
+  background: linear-gradient(#6f95ff, #3f6ff5);
+}
+.year[data-latest='true'] .block:not(.profit) .side {
+  background: #2450c9;
+}
+.year[data-latest='true'] .cap {
+  background: #d3dfff;
+}
+.year[data-kind='doubt'] :is(.front, .side, .cap) {
+  background: var(--warn);
+}
+.value {
+  position: absolute;
+  bottom: calc(100% + 13px);
+  left: 50%;
+  font: 650 0.9375rem / 1.2 var(--head);
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.value b {
+  display: block;
+  color: var(--bad-light);
+  font: 600 0.75rem / 1.35 var(--sans);
+  letter-spacing: 0;
+}
+.year[data-kind='doubt'] .value b {
+  color: var(--warn);
+}
+.slot {
+  position: absolute;
+  inset: auto var(--deep) 0 0;
+  display: grid;
+  place-content: center;
+  height: 40%;
+  border: 1.5px dashed #6f86a0;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  color: var(--navy-soft);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+/* A loss hangs below the floor, on the same scale as sales. */
+.floor {
+  position: relative;
+  height: 10px;
+  border-top: 2px solid #6f86a0;
+}
+.floor i {
+  position: absolute;
+  inset: 0 18px auto 9px;
+  height: max(3px, calc(14.5rem * var(--profit)));
+  background: #ff6a54;
+}
+.label {
+  padding: 8px 0 7px;
+  border-radius: 7px;
+  color: var(--navy-soft);
+  font-size: var(--text-sm);
+  font-weight: 550;
+}
+.year:hover .label,
+.year[data-latest='true'] .label {
+  color: #fff;
+}
+.year:hover .label {
+  background: var(--navy-raised);
+}
+.year .stage {
+  transition: transform var(--quick) var(--ease);
+}
+.year:hover .stage {
+  transform: translateY(-4px);
+}
+.year:active .stage {
+  transform: none;
+}
+.year:focus-visible {
+  border-radius: 8px;
+  outline-color: #fff;
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}

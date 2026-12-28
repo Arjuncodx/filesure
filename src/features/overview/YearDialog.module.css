@@ -1,0 +1,156 @@
+.dialog {
+  width: min(35rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 3rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  contain: content;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: rgb(11 27 43 / 0.55);
+}
+.content {
+  display: grid;
+  gap: var(--s5);
+  padding: var(--s5) var(--s6) var(--s5);
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -10px;
+}
+.top p {
+  flex: 1;
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+.top button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+}
+.top button:hover:enabled {
+  background: var(--surface-sunk);
+}
+.top button:active:enabled {
+  transform: scale(0.94);
+}
+.top button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.words {
+  display: grid;
+  gap: var(--s2);
+  margin-top: calc(var(--s4) * -1);
+}
+.words h2 {
+  font-size: 2rem;
+}
+.figure {
+  margin: var(--s2) 0;
+}
+.figure span:first-child {
+  color: var(--ink-soft);
+}
+.figure > span:last-child {
+  font-size: 3.75rem;
+}
+.figure[data-loss='true'] > span:last-child {
+  color: var(--bad-ink);
+}
+.none {
+  margin: var(--s2) 0;
+  color: var(--ink-soft);
+  font: 700 2.25rem / 1.2 var(--head);
+  letter-spacing: -0.03em;
+}
+.possible {
+  margin-top: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius-sm);
+  background: var(--warn-wash);
+}
+.bars {
+  display: grid;
+  gap: var(--s2);
+}
+.bar,
+.margin {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: center;
+}
+.bars dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+.bar dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  align-items: center;
+  gap: var(--s3);
+}
+.bar strong,
+.margin dd {
+  font-weight: 650;
+  text-align: right;
+}
+.track {
+  height: 14px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--surface-sunk);
+}
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  transform: translateX(calc((var(--share) - 1) * 100%));
+  transition: transform var(--panel) var(--ease);
+}
+.bar[data-tone='profit'] .track span {
+  background: var(--good);
+}
+.bar[data-tone='loss'] .track span {
+  background: var(--bad);
+}
+.bar[data-tone='doubt'] .track span {
+  background: var(--warn);
+}
+.moments {
+  display: grid;
+  gap: var(--s3);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+.moments li {
+  display: grid;
+  padding-left: var(--s4);
+  border-left: 3px solid var(--blue-light);
+}
+.moments li[data-doubt='true'] {
+  border-color: var(--warn);
+}
+.moments small {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+@media (max-width: 599px) {
+  .content {
+    padding: var(--s3) var(--s5) var(--s4);
+  }
+  .figure > span:last-child {
+    font-size: 3.25rem;
+  }
+}

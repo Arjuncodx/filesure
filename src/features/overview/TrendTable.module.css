@@ -1,0 +1,56 @@
+.scroll {
+  height: 19.5rem;
+  overflow: auto;
+}
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.scroll th,
+.scroll td {
+  height: 31px;
+  padding: 0 0 0 12px;
+  border-top: 1px solid var(--navy-line);
+  text-align: right;
+  white-space: nowrap;
+}
+.scroll th:first-child {
+  padding: 0;
+  text-align: left;
+}
+.scroll thead th {
+  border: 0;
+  color: var(--navy-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.scroll tbody th {
+  font-weight: 600;
+}
+.scroll small {
+  margin-left: 8px;
+  color: var(--warn);
+  font-size: 0.75rem;
+}
+.scroll td[data-loss='true'] {
+  color: var(--bad-light);
+}
+@media (max-width: 719px) {
+  .scroll {
+    height: auto;
+    font-size: var(--text-sm);
+  }
+  .scroll small {
+    display: block;
+    margin: 0;
+  }
+  .scroll table {
+    font-size: var(--text-sm);
+  }
+  .scroll th,
+  .scroll td {
+    height: 44px;
+  }
+}

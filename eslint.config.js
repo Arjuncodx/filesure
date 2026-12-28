@@ -12,8 +12,8 @@ export default tseslint.config(
     rules: { ...reactHooks.configs.recommended.rules },
   },
   {
-    // The data layer must stay usable without React.
-    files: ['src/data/**/*.ts', 'src/config/**/*.ts'],
+    // The data layer and its plain-language wording must stay usable without React.
+    files: ['src/data/**/*.ts', 'src/config/**/*.ts', 'src/narrative/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: ['react*', 'zustand*', 'echarts*', '**/features/**', '**/app/**'] }],
     },

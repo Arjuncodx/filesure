@@ -1,14 +1,18 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link, Route, Routes } from 'react-router'
+import type { Analysis } from '../data/analyze'
 import { Overview } from '../features/overview/Overview'
+import { Problems } from '../features/problems/Problems'
+import { YearStory } from '../features/story/YearStory'
 import { StatusMessage } from '../shared/ui/StatusMessage'
 import { Shell } from './Shell'
 import { useCompany } from './store'
+import { useScrollToTarget } from './useScrollToTarget'
 
-const Directions = lazy(() => import('../features/directions/Directions'))
-
-function Home() {
-  const { view, fileName, selectedYear, loadSample, selectYear } = useCompany()
+/** Loading and error states are the same for every page. */
+function WithCompany({ children }: { children: (analysis: Analysis) => ReactNode }) {
+  const { view, fileName, loadSample } = useCompany()
+  useScrollToTarget(view.status === 'ready')
 
   if (view.status === 'loading') return <StatusMessage title="Reading the filings…" busy />
   if (view.status === 'error') {
@@ -20,7 +24,7 @@ function Home() {
       </StatusMessage>
     )
   }
-  return <Overview analysis={view.analysis} year={selectedYear} onSelectYear={selectYear} />
+  return children(view.analysis)
 }
 
 export function App() {
@@ -33,25 +37,11 @@ export function App() {
   }, [name])
 
   return (
-    <Routes>
-      <Route
-        path="/design/:direction"
-        element={
-          <Suspense fallback={<StatusMessage title="Loading the design…" busy />}>
-            <Directions />
-          </Suspense>
-        }
-      />
-      <Route path="*" element={<Pages />} />
-    </Routes>
-  )
-}
-
-function Pages() {
-  return (
     <Shell>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<WithCompany>{(analysis) => <Overview key={analysis.company.name} analysis={analysis} />}</WithCompany>} />
+        <Route path="/story" element={<WithCompany>{(analysis) => <YearStory story={analysis.story} />}</WithCompany>} />
+        <Route path="/problems" element={<WithCompany>{(analysis) => <Problems issues={analysis.issues} checks={analysis.checks} />}</WithCompany>} />
         <Route
           path="*"
           element={

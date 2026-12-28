@@ -1,25 +1,29 @@
-import { FolderOpen, Menu, X } from 'lucide-react'
-import { motion } from 'motion/react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { formatYear } from '../data/format'
+import { CalendarRange, FolderOpen, House, TriangleAlert } from 'lucide-react'
+import { useRef, type ReactNode } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
+import { Logo } from '../shared/brand/Logo'
 import styles from './Shell.module.css'
 import { useCompany } from './store'
-import { useActiveSection } from './useActiveSection'
 
-const SECTIONS = [
-  { id: 'glance', label: 'At a glance' },
-  { id: 'story', label: 'Year by year' },
-  { id: 'problems', label: 'Problems found' },
+const PAGES = [
+  { to: '/', label: 'Overview', short: 'Overview', Icon: House },
+  { to: '/story', label: 'Year by year', short: 'Years', Icon: CalendarRange },
+  { to: '/problems', label: 'Problems found', short: 'Problems', Icon: TriangleAlert },
 ]
 
-function OpenFile({ onOpened }: { onOpened?: () => void }) {
+function OpenFile() {
   const input = useRef<HTMLInputElement>(null)
   const openFile = useCompany((state) => state.openFile)
   return (
-    <div className={styles.openFile}>
-      <button type="button" className={styles.openButton} onClick={() => input.current?.click()}>
+    <>
+      <button
+        type="button"
+        className={styles.openFile}
+        title="JSON files only. The file stays in this browser."
+        onClick={() => input.current?.click()}
+      >
         <FolderOpen size={18} aria-hidden />
-        Open a filings file
+        <span>Open a file</span>
       </button>
       <input
         ref={input}
@@ -31,81 +35,32 @@ function OpenFile({ onOpened }: { onOpened?: () => void }) {
           const file = event.target.files?.[0]
           event.target.value = ''
           if (!file) return
-          onOpened?.()
           window.scrollTo(0, 0)
           void openFile(file)
         }}
       />
-      <p>JSON files only. Your file stays in this browser.</p>
-    </div>
-  )
-}
-
-function Navigation({ onNavigate }: { onNavigate?: () => void }) {
-  const ready = useCompany((state) => state.view.status === 'ready')
-  const active = useActiveSection(SECTIONS.map((section) => section.id), ready)
-  return (
-    <>
-      {ready && (
-        <nav aria-label="Sections of this page">
-          <ul>
-            {SECTIONS.map(({ id, label }) => (
-              <li key={id}>
-                <a href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={onNavigate}>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      <OpenFile onOpened={onNavigate} />
     </>
   )
 }
 
-function Drawer({ onClose }: { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => dialog.current?.showModal(), [])
+/** One set of links: a pill in the top bar on wide screens, a tab bar at the bottom on phones. */
+function Pages() {
   return (
-    <dialog
-      ref={dialog}
-      className={styles.drawer}
-      aria-label="Menu"
-      onClose={onClose}
-      onClick={(event) => event.target === dialog.current && onClose()}
-    >
-      <motion.div className={styles.drawerPanel} initial={{ x: '-100%' }} animate={{ x: 0 }}>
-        <button type="button" className={styles.iconButton} aria-label="Close menu" onClick={onClose}>
-          <X aria-hidden />
-        </button>
-        <Navigation onNavigate={onClose} />
-      </motion.div>
-    </dialog>
-  )
-}
-
-function YearSelect() {
-  const { view, selectedYear, selectYear } = useCompany()
-  if (view.status !== 'ready' || selectedYear === null) return null
-  return (
-    <label className={styles.year}>
-      <span>Financial year</span>
-      <select value={selectedYear} onChange={(event) => selectYear(Number(event.target.value))}>
-        {[...view.analysis.company.years].reverse().map((record) => (
-          <option key={record.year} value={record.year}>
-            {formatYear(record.year)}
-            {record.status === 'missing' ? ' (not reported)' : ''}
-          </option>
-        ))}
-      </select>
-    </label>
+    <nav className={styles.nav} aria-label="Main">
+      {PAGES.map(({ to, label, short, Icon }) => (
+        <NavLink key={to} to={to} end={to === '/'} aria-label={label}>
+          <Icon size={21} aria-hidden />
+          <span className={styles.long}>{label}</span>
+          <span className={styles.short}>{short}</span>
+        </NavLink>
+      ))}
+    </nav>
   )
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false)
   const { view, fileName, loadSample } = useCompany()
+  const { pathname } = useLocation()
   const company = view.status === 'ready' ? view.analysis.company : null
 
   return (
@@ -113,36 +68,32 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className={styles.skip} href="#main">
         Skip to content
       </a>
-      <aside className={styles.sidebar}>
-        <p className={styles.product}>Company story</p>
-        <Navigation />
-      </aside>
-      <div className={styles.page}>
-        <header className={styles.header}>
-          <button type="button" className={styles.menuButton} aria-label="Open menu" onClick={() => setMenuOpen(true)}>
-            <Menu aria-hidden />
-          </button>
-          <div className={styles.identity}>
-            <h1>{company ? (company.name ?? 'Company name not reported') : 'Company story'}</h1>
-            {company?.note && <p>{company.note}</p>}
-          </div>
-          <YearSelect />
-        </header>
-        <main id="main" tabIndex={-1} className={styles.main}>
-          {view.status === 'ready' && fileName !== null && (
-            <p className={styles.fileBar}>
-              <span>
-                Showing <strong>{fileName}</strong>
-              </span>
-              <button type="button" className="button" onClick={() => void loadSample()}>
-                Back to the sample company
-              </button>
-            </p>
-          )}
+      <header className={styles.top}>
+        <Link to="/" className={styles.home} aria-label="FileSure, go to the overview">
+          <Logo />
+        </Link>
+        <p className={styles.company}>
+          <span title={company?.name ?? undefined}>{company ? (company.name ?? 'Company name not reported') : ''}</span>
+          {company?.note && fileName === null && <small title={company.note}>Made-up sample</small>}
+        </p>
+        <Pages />
+        <OpenFile />
+      </header>
+      <main id="main" tabIndex={-1} className={styles.main}>
+        {view.status === 'ready' && fileName !== null && (
+          <p className={styles.fileBar}>
+            <span>
+              Showing <strong>{fileName}</strong>
+            </span>
+            <button type="button" className="button" onClick={() => void loadSample()}>
+              Back to the sample company
+            </button>
+          </p>
+        )}
+        <div key={pathname} className={styles.page}>
           {children}
-        </main>
-      </div>
-      {menuOpen && <Drawer onClose={() => setMenuOpen(false)} />}
+        </div>
+      </main>
     </div>
   )
 }

@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { accounts, fileWith, realJson } from '../test/helpers'
 import { App } from './App'
 
-vi.mock('../shared/chart/Chart', () => ({ Chart: ({ label }: { label: string }) => <div role="img" aria-label={label} /> }))
-
 const respond = (body: string, status = 200) => vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(body, { status }))))
 const open = (path = '/') =>
   render(
@@ -29,40 +27,46 @@ afterEach(() => vi.unstubAllGlobals())
 describe('Overview', () => {
   it('answers the main questions from the sample filings', async () => {
     open()
-    expect(await screen.findByText(/is growing and profitable/)).toBeInTheDocument()
-    const attention = screen.getByRole('region', { name: 'Needs attention' })
-    const links = within(attention).getAllByRole('link')
-    expect(links).toHaveLength(3)
-    for (const link of links) {
-      expect(document.querySelector(link.getAttribute('href') ?? '')).not.toBeNull()
-    }
-    expect(screen.getByText(/Total assets and total liabilities: Not reported/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /Sales grew 76% in two years/ })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Profit' })).getByText('89% more than 2022-23')).toBeInTheDocument()
+    const links = within(screen.getByRole('region', { name: 'Watch out for' })).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/problems#issue-missing-years-1',
+      '/problems#issue-units-1',
+      '/problems#issue-dates-1',
+    ])
   })
 
-  it('changes every figure with the selected year', async () => {
+  it('opens the story of a chosen year, moves between years and closes', async () => {
     open()
-    const select = await screen.findByRole('combobox', { name: 'Financial year' })
-    await userEvent.selectOptions(select, '2019')
-    expect(screen.getByRole('button', { name: /^Revenue: ₹1.98 crore/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Net profit: −₹22.6 lakh/ })).toBeInTheDocument()
-    expect(screen.getByText('Moved from profit to loss since', { exact: false })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: /^FY2019-20: sales ₹1.98 crore, loss ₹22.6 lakh/ }))
+    const story = await screen.findByRole('dialog', { name: 'Profit turns to loss' })
+    expect(within(story).getByText(/This date looks wrong/)).toBeInTheDocument()
+    await userEvent.click(within(story).getByRole('button', { name: 'Year after' }))
+    expect(await screen.findByRole('dialog', { name: 'The missing year' })).toBeInTheDocument()
+    await userEvent.click(within(story).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
   it('shows a missing year as not reported, never as zero', async () => {
     open()
-    await userEvent.selectOptions(await screen.findByRole('combobox'), '2020')
-    const figures = within(screen.getByRole('region', { name: 'Key figures' }))
-    expect(figures.getAllByText('Not reported')).toHaveLength(2)
-    expect(figures.queryByText(/₹0/)).toBeNull()
+    await userEvent.click(await screen.findByRole('button', { name: /^FY2020-21: no accounts/ }))
+    const story = await screen.findByRole('dialog')
+    expect(within(story).getByText('Not reported')).toBeInTheDocument()
+    expect(within(story).queryByText(/₹0/)).toBeNull()
   })
 
-  it('shows where a figure came from, and closes with Escape', async () => {
+  it('keeps the doubtful year as filed and says so', async () => {
     open()
-    await userEvent.click(await screen.findByRole('button', { name: /^Revenue:/ }))
-    expect(screen.getByText('₹11,24,60,000')).toBeInTheDocument()
-    expect(screen.getByText('filings[18].revenue')).toBeInTheDocument()
-    await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByText('₹11,24,60,000')).toBeNull())
+    await userEvent.click(await screen.findByRole('button', { name: /^FY2023-24: sales ₹8.91 lakh.*unit in doubt/ }))
+    expect(within(await screen.findByRole('dialog')).getByText('Sales, as filed')).toBeInTheDocument()
+  })
+
+  it('shows where a figure came from', async () => {
+    open()
+    await userEvent.click(await screen.findByRole('button', { name: /^FY2024-25/ }))
+    expect(within(await screen.findByRole('dialog')).getByText('1124.6 lakhs')).toBeInTheDocument()
+    expect(screen.getAllByText(/filings\[18\]/).length).toBeGreaterThan(0)
   })
 
   it('offers the chart as a table', async () => {
@@ -79,26 +83,29 @@ describe('other files', () => {
     ['{"company":"A","filings":[]}', 'There are no filings yet'],
   ])('explains the problem and offers a way back: %s', async (content, title) => {
     open()
-    await screen.findByText(/is growing/)
+    await screen.findByText(/Sales grew 76%/)
     chooseFile(content)
     expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Back to the sample company' }))
-    expect(await screen.findByText(/is growing/)).toBeInTheDocument()
+    expect(await screen.findByText(/Sales grew 76%/)).toBeInTheDocument()
   })
 
   it('limits a very long history and can show the rest', async () => {
     open()
-    await screen.findByText(/is growing/)
+    await screen.findByText(/Sales grew 76%/)
     chooseFile(JSON.stringify(fileWith(accounts(Array.from({ length: 40 }, (_, i) => [100 + i, 10]), 1980))))
+    expect(await screen.findByText(/The latest 12 of 40 years/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Year by year' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Show 25 earlier years' }))
     expect(screen.getByText('FY1980-81', { selector: 'p' })).toBeInTheDocument()
   })
 
   it('shows filings that have no accounts', async () => {
     open()
-    await screen.findByText(/is growing/)
+    await screen.findByText(/Sales grew 76%/)
     chooseFile(JSON.stringify(fileWith([{ id: '1', form: 'Director joined', name: 'A Rao', filed: '2020-05-01' }])))
     expect(await screen.findByText(/no yearly accounts/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Year by year' }))
     expect(screen.getByText(/A Rao joined the board/)).toBeInTheDocument()
   })
 })
@@ -110,7 +117,7 @@ describe('when things go wrong', () => {
     expect(await screen.findByRole('heading', { name: 'The filings didn’t load' })).toBeInTheDocument()
     respond(realJson)
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByText(/is growing/)).toBeInTheDocument()
+    expect(await screen.findByText(/Sales grew 76%/)).toBeInTheDocument()
   })
   it('handles an unknown address', () => {
     open('/nowhere')
